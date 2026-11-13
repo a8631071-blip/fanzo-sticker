@@ -117,6 +117,7 @@
     'home.viewsAlt': ['累積瀏覽次數', 'Total views'],
     'home.footer': ['本工具免費提供使用，原始碼同步公開於 GitHub，採 MIT License 授權。', 'These tools are free to use. The source code is available on GitHub under the MIT License.'],
     'home.dynamicSticker': ['動態貼圖', 'Animated sticker'],
+    'home.dynamicEmoji': ['動態表情貼', 'Animated emoji'],
     'home.staticSticker': ['靜態貼圖', 'Static sticker'],
     'home.viewSticker': ['看看這組貼圖', 'View this sticker set'],
     'home.lineStore': ['前往 LINE STORE →', 'Open LINE STORE →'],
