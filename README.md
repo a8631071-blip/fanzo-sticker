@@ -149,9 +149,9 @@ The GitHub Pages site is deployed directly from the repository structure and doe
 
 This project is actively maintained based on real LINE creator workflows, including tool behavior, UI improvements, file-processing flows, and pre-publish checking needs.
 
-GitHub commit history 保留了專案從單一工具逐步發展為四合一工作站的維護紀錄。
+GitHub commit history 保留了專案從單一工具逐步發展為五合一工作站的維護紀錄。
 
-The GitHub commit history documents the project's continued development from individual utilities into a four-tool creator workspace.
+The GitHub commit history documents the project's continued development from individual utilities into a five-tool creator workspace.
 
 ---
 
