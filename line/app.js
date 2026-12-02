@@ -4,7 +4,7 @@ const source='https://store.line.me/stickershop/author/5965541/zh-Hant';
 const labels={all:'全部',sticker:'貼圖',emoji:'表情貼',theme:'主題'};
 const types=['sticker','emoji','theme'];
 const wideGrid=matchMedia('(min-width:1200px)'), midGrid=matchMedia('(min-width:1051px)');
-const pageSize=40;
+const pageSize=100;
 const overviewSize=()=>wideGrid.matches?20:midGrid.matches?16:12;
 const input=document.querySelector('#query'), form=document.querySelector('#search-form'), results=document.querySelector('#results');
 const status=document.querySelector('#status'), tabs=[...document.querySelectorAll('#formats a')];
