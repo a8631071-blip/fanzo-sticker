@@ -265,31 +265,93 @@ img{max-width:100%;display:block}
   box-shadow:1px 1px 0 var(--ink);
 }
 
-.hero-pinboard{
+.hero-visual{
   background:var(--surface-alt);
   border:2px solid var(--ink);
   border-radius:var(--radius-md);
-  padding:16px;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  align-items:center;
-  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
 }
-.pinboard-sticker{
+.hero-visual img{
+  width:100%;
+  height:auto;
+  display:block;
+}
+
+/* Graphic font headings with accessible fallback */
+.gfx-heading{
+  margin:0;
+  position:relative;
   display:flex;
   align-items:center;
-  justify-content:center;
-  padding:6px;
 }
-.pinboard-sticker img{
+.gfx-heading img{
+  display:block;
+  max-width:100%;
+  height:auto;
+  width:auto;
+}
+.gfx-heading.is-fallback img,
+.gfx-heading.is-fallback picture{
+  display:none;
+}
+.sr-fallback{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  white-space:nowrap;
+  border:0;
+}
+.gfx-heading.is-fallback .sr-fallback{
+  position:static;
+  width:auto;
+  height:auto;
+  margin:0;
+  overflow:visible;
+  clip:auto;
+  white-space:normal;
+}
+.hero-copy h1.gfx-heading{
+  margin:14px 0 12px;
+}
+.hero-copy h1.gfx-heading img{
+  max-height:54px;
+}
+.section-head h2.gfx-heading img{
+  max-height:36px;
+}
+.tool-card h3.gfx-heading{
+  margin:0 0 12px;
+  min-height:32px;
+}
+.tool-card h3.gfx-heading img{
+  max-height:30px;
+}
+.tool-card h3.gfx-heading.is-two-line img{
+  max-height:58px;
+}
+
+.card-preview{
   width:100%;
-  max-height:175px;
-  object-fit:contain;
-  filter:drop-shadow(0 6px 0 rgba(24,23,21,.12));
+  border-radius:12px;
+  border:1.5px solid var(--ink);
+  background:var(--surface-alt);
+  overflow:hidden;
+  margin-bottom:12px;
 }
-.pinboard-sticker.left img{transform:rotate(-3deg)}
-.pinboard-sticker.right img{transform:rotate(3deg)}
+.card-preview img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.card-preview.ratio-16-10{aspect-ratio:16/10}
+.card-preview.ratio-4-3{aspect-ratio:4/3}
+.card-preview.ratio-16-9{aspect-ratio:16/9}
 
 /* Section Shared */
 .section{padding:26px 0}
@@ -342,7 +404,7 @@ img{max-width:100%;display:block}
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  margin-bottom:14px;
+  margin-bottom:12px;
 }
 .step-badge{
   display:inline-flex;
@@ -369,14 +431,12 @@ img{max-width:100%;display:block}
 }
 .kind-badge.pro{background:#e7f2eb}
 .tool-card-body{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 76px;
-  gap:14px;
-  align-items:start;
+  display:flex;
+  flex-direction:column;
   flex:1;
 }
 .tool-card h3{
-  margin:0 0 8px;
+  margin:0 0 10px;
   font-size:19px;
   line-height:1.3;
   font-weight:900;
@@ -384,23 +444,14 @@ img{max-width:100%;display:block}
 .tool-card p{
   margin:0;
   font-size:13.5px;
-  line-height:1.65;
+  line-height:1.6;
   color:var(--muted);
-}
-.tool-thumb{
-  width:76px;
-  height:76px;
-  border-radius:12px;
-  border:1.5px solid var(--ink);
-  background:var(--surface-alt);
-  object-fit:cover;
-  padding:3px;
 }
 .tool-card-foot{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  margin-top:16px;
+  margin-top:14px;
   padding-top:12px;
   border-top:1.5px dashed var(--line);
   font-size:13px;
@@ -409,10 +460,16 @@ img{max-width:100%;display:block}
 }
 .tool-card:hover .tool-card-foot span:first-child{color:var(--accent)}
 
-/* Section 2: Studio & Promo (3 columns) */
-.studio-grid{
+/* Section 2: Studio & Promo (60% Poster Featured + 40% Stacked Tools) */
+.studio-layout{
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  gap:16px;
+  align-items:stretch;
+}
+.studio-stack{
+  display:grid;
+  grid-template-rows:1fr 1fr;
   gap:16px;
 }
 .tool-card.featured-poster{
@@ -421,6 +478,10 @@ img{max-width:100%;display:block}
 .tool-card.featured-poster .kind-badge{
   background:var(--accent);
   color:var(--accent-ink);
+}
+.tool-card.featured-poster .kind-badge.pro{
+  background:#e7f2eb;
+  color:var(--ink);
 }
 
 /* Section 3: Compact Utility Strip (Android APPs + Open Source) */
@@ -629,13 +690,12 @@ footer{
 
 /* Responsive */
 @media(max-width:1080px){
-  .showcase-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .workflow-grid,.studio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workflow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studio-layout{grid-template-columns:1fr}
+  .studio-stack{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
 }
 @media(max-width:820px){
   .hero-board{grid-template-columns:1fr;padding:22px}
-  .hero-pinboard{grid-template-columns:1fr 1fr;padding:12px}
-  .pinboard-sticker img{max-height:130px}
   .section-head{flex-direction:column;align-items:flex-start;gap:4px}
   .utility-grid{grid-template-columns:1fr}
 }
@@ -645,13 +705,17 @@ footer{
   .brand{font-size:16px}
   .main-nav{width:100%;order:3;padding-top:6px;border-top:1px solid var(--line);justify-content:space-between;gap:2px}
   .main-nav a,.external-menu summary{font-size:11.5px;padding:5px 6px}
-  .hero{padding:18px 0 12px}
-  .hero-board{padding:18px}
+  .hero{padding:14px 0 10px}
+  .hero-board{padding:16px;gap:16px}
+  .hero-copy h1.gfx-heading{margin:10px 0 10px}
+  .hero-copy h1.gfx-heading img{max-height:92px}
   .hero-copy p{font-size:14px}
-  .hero-actions{width:100%}
-  .btn-primary,.btn-secondary{flex:1 1 auto;justify-content:center;font-size:14px;padding:11px 14px}
-  .workflow-grid,.studio-grid{grid-template-columns:1fr}
-  .showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hero-actions{width:100%;margin-top:14px;gap:8px}
+  .btn-primary,.btn-secondary{flex:1 1 100%;justify-content:center;font-size:14px;padding:11px 14px}
+  .workflow-grid,.studio-layout,.studio-stack{grid-template-columns:1fr}
+  .section-head h2.gfx-heading img{max-height:30px}
+  .tool-card h3.gfx-heading img{max-height:26px}
+  .tool-card h3.gfx-heading.is-two-line img{max-height:50px}
   .utility-row{grid-template-columns:48px minmax(0,1fr);gap:11px}
   .utility-icon{width:48px;height:48px}
   .utility-go{grid-column:1/-1;justify-self:start}
@@ -680,7 +744,7 @@ footer{
       <details class="external-menu">
         <summary>外部連結 ↗</summary>
         <div class="external-pop">
-          <a href="https://a8631071-blip.github.io/fzpz-fonts/?lang=zh" target="_blank" rel="noopener"><b>商業字型圖錄（42 款）</b><small>繁日雙語・歐美拉丁字庫</small></a>
+          <a href="https://a8631071-blip.github.io/fzpz-fonts/?lang=zh" target="_blank" rel="noopener"><b>商業字型圖錄（59 款）</b><small>繁日雙語・歐美拉丁字庫</small></a>
           <a href="https://store.line.me/home/zh-Hant" target="_blank" rel="noopener"><b>LINE STORE</b><small>官方商店首頁</small></a>
           <a href="https://www.facebook.com/profile.php?id=61592913950425" target="_blank" rel="noopener"><b>Facebook</b><small>最新作品與消息</small></a>
           <a href="https://github.com/a8631071-blip/fanzo-sticker" target="_blank" rel="noopener"><b>GitHub</b><small>公開原始碼專案</small></a>
@@ -695,24 +759,32 @@ footer{
     <div class="hero-board">
       <div class="hero-copy">
         <div class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span><span>LINE 創作者的公開工具桌</span></div>
-        <h1>有需要，就拿去用。</h1>
-        <p>五套免費網頁工具、Chrome 海報製作台、兩款 Android APP，加上近期 LINE 貼圖作品。打開瀏覽器就能直接開工。</p>
+        <h1 class="gfx-heading">
+          <picture>
+            <source media="(max-width: 620px)" srcset="./assets/showcase/hero-h1-mob-zh.webp" data-srcset-zh="./assets/showcase/hero-h1-mob-zh.webp" data-srcset-en="./assets/showcase/hero-h1-mob-en.webp">
+            <img src="./assets/showcase/hero-h1-desk-zh.webp" data-img-zh="./assets/showcase/hero-h1-desk-zh.webp" data-img-en="./assets/showcase/hero-h1-desk-en.webp" alt="有需要，就拿去用。" loading="eager" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+          </picture>
+          <span class="sr-fallback">有需要，就拿去用。</span>
+        </h1>
+        <p>五套免費網頁工具、Chrome 海報製作台、兩款 Android APP。打開瀏覽器就能直接開工。</p>
         <div class="hero-actions">
           <a class="btn-primary" href="./sticker/" target="_blank" rel="noopener">開始去背・切割 →</a>
           <a class="btn-secondary" href="./prompt/" target="_blank" rel="noopener">生成貼圖 Prompt →</a>
-          <a class="btn-secondary" href="https://a8631071-blip.github.io/fzpz-fonts/?lang=zh" target="_blank" rel="noopener">42 款原創商用字型 ↗</a>
+          <a class="btn-secondary" href="https://a8631071-blip.github.io/fzpz-fonts/?lang=zh" target="_blank" rel="noopener">59 款原創商用字型 ↗</a>
         </div>
       </div>
-      <div class="hero-pinboard" aria-hidden="true">
-        <div class="pinboard-sticker left"><img src="./assets/hero/27.png" alt=""></div>
-        <div class="pinboard-sticker right"><img src="./assets/hero/13.png" alt=""></div>
+      <div class="hero-visual">
+        <img src="./assets/showcase/hero-visual-zh.webp" data-img-zh="./assets/showcase/hero-visual-zh.webp" data-img-en="./assets/showcase/hero-visual-en.webp" alt="角色搭配手繪漫畫3D貼紙字型排成台詞「就這樣！」" loading="eager">
       </div>
     </div>
   </section>
 
   <section class="section wrap" id="workflow">
     <div class="section-head">
-      <h2>貼圖製作一條龍</h2>
+      <h2 class="gfx-heading">
+        <img src="./assets/showcase/sec-workflow-zh.webp" data-img-zh="./assets/showcase/sec-workflow-zh.webp" data-img-en="./assets/showcase/sec-workflow-en.webp" alt="貼圖製作一條龍" loading="eager" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+        <span class="sr-fallback">貼圖製作一條龍</span>
+      </h2>
       <p>依實際創作順序排列：產指令、去背切割、上架前檢查。</p>
     </div>
     <div class="workflow-grid">
@@ -722,11 +794,14 @@ footer{
           <span class="kind-badge">網頁工具・免費</span>
         </div>
         <div class="tool-card-body">
-          <div>
-            <h3>AI 靜態貼圖 Prompt 生成器</h3>
-            <p>20 種主題、1,200 句免費文字，搭配 20 種字體風格。換句、改字，一鍵複製 20 格貼圖指令。</p>
+          <h3 class="gfx-heading is-two-line">
+            <img src="./assets/showcase/card-prompt-zh.webp" data-img-zh="./assets/showcase/card-prompt-zh.webp" data-img-en="./assets/showcase/card-prompt-en.webp" alt="AI 靜態貼圖 Prompt 生成器" loading="eager" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+            <span class="sr-fallback">AI 靜態貼圖 Prompt 生成器</span>
+          </h3>
+          <div class="card-preview ratio-16-10">
+            <img src="./assets/showcase/flow-1-prompt.webp" alt="Prompt 生成器實際產出的單格貼圖指令片段與角色示範" loading="eager">
           </div>
-          <img class="tool-thumb" src="./assets/products/prompt-generator-1027V2.jpg" alt="AI 靜態貼圖 Prompt 生成器縮圖" loading="eager">
+          <p>20 種主題、1,200 句免費文字，搭配 20 種字體風格。換句、改字，一鍵複製 20 格貼圖指令。</p>
         </div>
         <div class="tool-card-foot"><span>開啟工具 →</span><span>20 格母圖指令</span></div>
       </a>
@@ -737,11 +812,14 @@ footer{
           <span class="kind-badge">網頁工具・免費</span>
         </div>
         <div class="tool-card-body">
-          <div>
-            <h3>去背・切割一站搞定</h3>
-            <p>圖片去背、母圖切割、單格預覽與修整，一站完成 LINE 貼圖素材處理並打包 ZIP。</p>
+          <h3 class="gfx-heading">
+            <img src="./assets/showcase/card-sticker-zh.webp" data-img-zh="./assets/showcase/card-sticker-zh.webp" data-img-en="./assets/showcase/card-sticker-en.webp" alt="去背・切割一站搞定" loading="eager" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+            <span class="sr-fallback">去背・切割一站搞定</span>
+          </h3>
+          <div class="card-preview ratio-16-10">
+            <img src="./assets/showcase/flow-2-slice.webp" alt="同一格貼圖素材去背前與切割後透明單格對照" loading="eager">
           </div>
-          <img class="tool-thumb" src="./assets/products/01.png" alt="去背・切割一站搞定縮圖" loading="eager">
+          <p>圖片去背、母圖切割、單格預覽與修整，一站完成 LINE 貼圖素材處理並打包 ZIP。</p>
         </div>
         <div class="tool-card-foot"><span>開啟工具 →</span><span>PNG / ZIP 輸出</span></div>
       </a>
@@ -752,11 +830,14 @@ footer{
           <span class="kind-badge">網頁工具・免費</span>
         </div>
         <div class="tool-card-body">
-          <div>
-            <h3>LINE 上架檔案檢查</h3>
-            <p>上傳圖片或 ZIP，上架前快速檢查尺寸、數量與透明背景，避免白邊或殘點。</p>
+          <h3 class="gfx-heading">
+            <img src="./assets/showcase/card-check-zh.webp" data-img-zh="./assets/showcase/card-check-zh.webp" data-img-en="./assets/showcase/card-check-en.webp" alt="LINE 上架檔案檢查" loading="eager" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+            <span class="sr-fallback">LINE 上架檔案檢查</span>
+          </h3>
+          <div class="card-preview ratio-16-10">
+            <img src="./assets/showcase/flow-3-check.webp" alt="同組貼圖素材的 LINE 上架規格終檢 PASS 畫面" loading="eager">
           </div>
-          <img class="tool-thumb" src="./assets/products/02.png" alt="LINE 上架檔案檢查縮圖" loading="eager">
+          <p>上傳圖片或 ZIP，上架前快速檢查尺寸、數量與透明背景，避免白邊或殘點。</p>
         </div>
         <div class="tool-card-foot"><span>開啟工具 →</span><span>PNG / APNG / ZIP</span></div>
       </a>
@@ -765,58 +846,75 @@ footer{
 
   <section class="section wrap" id="studio">
     <div class="section-head">
-      <h2>海報與宣傳排版</h2>
+      <h2 class="gfx-heading">
+        <img src="./assets/showcase/sec-studio-zh.webp" data-img-zh="./assets/showcase/sec-studio-zh.webp" data-img-en="./assets/showcase/sec-studio-en.webp" alt="海報與宣傳排版" loading="lazy" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+        <span class="sr-fallback">海報與宣傳排版</span>
+      </h2>
       <p>製作 LINE 貼圖宣傳海報、素材拼圖與專屬 QR Code。</p>
     </div>
-    <div class="studio-grid">
+    <div class="studio-layout">
       <a class="tool-card featured-poster" href="https://chromewebstore.google.com/detail/%E6%B5%B7%E5%A0%B1%E8%A3%BD%E4%BD%9C%E5%8F%B0/giccbkmkanojfniioocgnfmainpafenc?utm_source=threads&utm_medium=social&utm_content=link_in_bio" target="_blank" rel="noopener">
         <div class="tool-card-top">
           <span class="kind-badge">Chrome 擴充功能</span>
           <span class="kind-badge pro">3 天試用</span>
         </div>
         <div class="tool-card-body">
-          <div>
-            <h3>海報製作台</h3>
-            <p>圖片、文字、背景與 QR Code 自由排版，支援圖層、素材組合與海報輸出。</p>
+          <h3 class="gfx-heading">
+            <img src="./assets/showcase/card-poster-zh.webp" data-img-zh="./assets/showcase/card-poster-zh.webp" data-img-en="./assets/showcase/card-poster-en.webp" alt="海報製作台" loading="lazy" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+            <span class="sr-fallback">海報製作台</span>
+          </h3>
+          <div class="card-preview ratio-4-3">
+            <img src="./assets/showcase/studio-poster.webp" alt="海報製作台實際輸出的 LINE 貼圖宣傳海報，主標使用歐美復古胖襯線" loading="lazy">
           </div>
-          <img class="tool-thumb" src="./assets/products/01_%E5%95%86%E5%BA%97%E5%9C%96%E7%A4%BA_512%20X%20512.png" alt="海報製作台縮圖" loading="eager">
+          <p>圖片、文字、背景與 QR Code 自由排版，支援圖層、素材組合與海報輸出。</p>
         </div>
         <div class="tool-card-foot"><span>前往商店 →</span><span>NT$199 一次買斷</span></div>
       </a>
 
-      <a class="tool-card" href="./collage/" target="_blank" rel="noopener">
-        <div class="tool-card-top">
-          <span class="kind-badge">網頁工具・免費</span>
-        </div>
-        <div class="tool-card-body">
-          <div>
-            <h3>素材拼板 2.0</h3>
+      <div class="studio-stack">
+        <a class="tool-card" href="./collage/" target="_blank" rel="noopener">
+          <div class="tool-card-top">
+            <span class="kind-badge">網頁工具・免費</span>
+          </div>
+          <div class="tool-card-body">
+            <h3 class="gfx-heading">
+              <img src="./assets/showcase/card-collage-zh.webp" data-img-zh="./assets/showcase/card-collage-zh.webp" data-img-en="./assets/showcase/card-collage-en.webp" alt="素材拼板 2.0" loading="lazy" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+              <span class="sr-fallback">素材拼板 2.0</span>
+            </h3>
+            <div class="card-preview ratio-16-9">
+              <img src="./assets/showcase/studio-collage.webp" alt="素材拼板 2.0 實際匯出的 2×3 貼圖拼板成品" loading="lazy">
+            </div>
             <p>制式拼板與自由排列，支援拖曳、縮放、旋轉與文字，快速匯出宣傳拼圖。</p>
           </div>
-          <img class="tool-thumb" src="./assets/products/03.png" alt="素材拼板 2.0 縮圖" loading="eager">
-        </div>
-        <div class="tool-card-foot"><span>開啟工具 →</span><span>制式＋自由畫布</span></div>
-      </a>
+          <div class="tool-card-foot"><span>開啟工具 →</span><span>制式＋自由畫布</span></div>
+        </a>
 
-      <a class="tool-card" href="./qr/" target="_blank" rel="noopener">
-        <div class="tool-card-top">
-          <span class="kind-badge">網頁工具・免費</span>
-        </div>
-        <div class="tool-card-body">
-          <div>
-            <h3>自製 QR Code</h3>
+        <a class="tool-card" href="./qr/" target="_blank" rel="noopener">
+          <div class="tool-card-top">
+            <span class="kind-badge">網頁工具・免費</span>
+          </div>
+          <div class="tool-card-body">
+            <h3 class="gfx-heading">
+              <img src="./assets/showcase/card-qr-zh.webp" data-img-zh="./assets/showcase/card-qr-zh.webp" data-img-en="./assets/showcase/card-qr-en.webp" alt="自製 QR Code" loading="lazy" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+              <span class="sr-fallback">自製 QR Code</span>
+            </h3>
+            <div class="card-preview ratio-16-9">
+              <img src="./assets/showcase/studio-qr.webp" alt="自製 QR Code 實際輸出的中心圖案透明背景 QR 成品" loading="lazy">
+            </div>
             <p>網址轉透明背景 QR Code，也能搭配自製背板與中心圖案後下載。</p>
           </div>
-          <img class="tool-thumb" src="./assets/products/04.png" alt="自製 QR Code 縮圖" loading="eager">
-        </div>
-        <div class="tool-card-foot"><span>開啟工具 →</span><span>透明 PNG 輸出</span></div>
-      </a>
+          <div class="tool-card-foot"><span>開啟工具 →</span><span>透明 PNG 輸出</span></div>
+        </a>
+      </div>
     </div>
   </section>
 
   <section class="section wrap" id="apps">
     <div class="section-head">
-      <h2>Android APP 與開放原始碼</h2>
+      <h2 class="gfx-heading">
+        <img src="./assets/showcase/sec-apps-zh.webp" data-img-zh="./assets/showcase/sec-apps-zh.webp" data-img-en="./assets/showcase/sec-apps-en.webp" alt="Android APP 與開放原始碼" loading="lazy" onerror="this.closest('.gfx-heading').classList.add('is-fallback')">
+        <span class="sr-fallback">Android APP 與開放原始碼</span>
+      </h2>
       <p>Google Play 免費應用程式與公開 GitHub 專案。</p>
     </div>
     <div class="utility-grid">
@@ -861,21 +959,6 @@ footer{
       </a>
     </div>
   </section>
-
-  <section class="section wrap" id="works">
-    <div class="section-head">
-      <h2>最近作品</h2>
-      <p>近期靜態、動態貼圖與表情貼，14 組作品直接展開查看。</p>
-    </div>
-    <div class="works-gallery">
-      <div class="showcase-grid" id="showcaseTrack"></div>
-    </div>
-    <div class="store-links">
-      <a href="./line/?type=sticker">全部 LINE 貼圖</a>
-      <a href="./line/?type=emoji">LINE 表情貼</a>
-      <a href="./line/?type=theme">LINE 主題</a>
-    </div>
-  </section>
 </main>
 
 <footer>
@@ -890,43 +973,35 @@ footer{
   </div>
 </footer>
 
-<script>
-const SHOWCASE_ITEMS = [
-  { id:"37969105", name:"組合式反祝福", kind:"靜態貼圖", cls:"static", url:"https://store.line.me/stickershop/product/37969105/zh-Hant" },
-  { id:"37948745", name:"美漫徽章貼圖", kind:"靜態貼圖", cls:"static", url:"https://store.line.me/stickershop/product/37948745/zh-Hant" },
-  { id:"37899141", name:"喜氣洋羊", kind:"靜態貼圖", cls:"static", url:"https://store.line.me/stickershop/product/37899141/zh-Hant" },
-  { id:"37899134", name:"直球對決的小紅", kind:"靜態貼圖", cls:"static", url:"https://store.line.me/stickershop/product/37899134/zh-Hant" },
-  { id:"37899125", name:"挖咧扣鴨，就愛聊天", kind:"靜態貼圖", cls:"static", url:"https://store.line.me/stickershop/product/37899125/zh-Hant" },
-  { id:"37881677", name:"烏鴉保險事務所", kind:"靜態貼圖", cls:"static", url:"https://store.line.me/stickershop/product/37881677/zh-Hant" },
-  { id:"37751648", name:"社畜的多元動態1", kind:"動態貼圖", cls:"motion", url:"https://store.line.me/stickershop/product/37751648/zh-Hant" },
-  { id:"6af18735a98c12374a15b242", name:"晶亮親屬稱呼", kind:"表情貼", cls:"emoji", type:"emoji", url:"https://store.line.me/emojishop/product/6af18735a98c12374a15b242/zh-Hant" },
-  { id:"6af143cbe175f31766ef690c", name:"奶油賓賓的心動瞬間", kind:"表情貼", cls:"emoji", type:"emoji", url:"https://store.line.me/emojishop/product/6af143cbe175f31766ef690c/zh-Hant" },
-  { id:"6af1431aa98c12374a15b13c", name:"會動的童趣塗鴉臉", kind:"動態表情貼", cls:"motion", type:"emoji", url:"https://store.line.me/emojishop/product/6af1431aa98c12374a15b13c/zh-Hant" },
-  { id:"6aefe1aa739ca83a492c781a", name:"蠢萌柴柴玩字母", kind:"表情貼", cls:"emoji", type:"emoji", url:"https://store.line.me/emojishop/product/6aefe1aa739ca83a492c781a/zh-Hant" },
-  { id:"6aee94b5e175f31766ef677e", name:"聊天用一字", kind:"表情貼", cls:"emoji", type:"emoji", url:"https://store.line.me/emojishop/product/6aee94b5e175f31766ef677e/zh-Hant" },
-  { id:"6aed3f3053420a39bd7dfee3", name:"胖到塞不下英文・加厚", kind:"表情貼", cls:"emoji", type:"emoji", url:"https://store.line.me/emojishop/product/6aed3f3053420a39bd7dfee3/zh-Hant" },
-  { id:"6ae84f21a98c12374a15981f", name:"日文紅章回覆表情貼", kind:"表情貼", cls:"emoji", type:"emoji", url:"https://store.line.me/emojishop/product/6ae84f21a98c12374a15981f/zh-Hant" },
-];
-
-function renderShowcase(){
-  const track = document.getElementById("showcaseTrack");
-  track.innerHTML = SHOWCASE_ITEMS.map((item) => `
-    <a class="work-card" href="${item.url}" target="_blank" rel="noopener" aria-label="${item.name}｜${item.kind}">
-      <div class="work-image ${item.type==='emoji' ? 'emoji-preview' : ''}">
-        ${item.type==='emoji'
-          ? [1,2,3,4].map(n => '<img src="https://stickershop.line-scdn.net/sticonshop/v1/sticon/'+item.id+'/iPhone/'+String(n).padStart(3,'0')+'.png?v=1" alt="" loading="lazy" referrerpolicy="no-referrer">').join('')
-          : '<img src="https://stickershop.line-scdn.net/stickershop/v1/product/'+item.id+'/LINEStorePC/main.png?v=1" alt="'+item.name+'" loading="lazy" referrerpolicy="no-referrer">'}
-      </div>
-      <div class="work-meta">
-        <span class="badge ${item.cls}">${item.kind}</span>
-        <div class="work-title">${item.name}</div>
-        <div class="work-more">前往 LINE STORE →</div>
-      </div>
-    </a>
-  `).join("");
-}
-renderShowcase();
-</script>
 <script src="assets/i18n.js"></script>
+<script>
+(function(){
+  function getLangKey(){
+    var stored = '';
+    try { stored = localStorage.getItem('fanzo-language') || ''; } catch(e){}
+    var htmlLang = (document.documentElement.lang || '').toLowerCase();
+    return (stored === 'en' || htmlLang.indexOf('en') === 0) ? 'en' : 'zh';
+  }
+  function syncShowcaseImages(){
+    var k = getLangKey();
+    document.querySelectorAll('img[data-img-zh][data-img-en]').forEach(function(img){
+      var next = img.getAttribute('data-img-' + k);
+      if (next && img.getAttribute('src') !== next) {
+        var wrap = img.closest('.gfx-heading');
+        if (wrap) wrap.classList.remove('is-fallback');
+        img.setAttribute('src', next);
+      }
+    });
+    document.querySelectorAll('source[data-srcset-zh][data-srcset-en]').forEach(function(srcEl){
+      var next = srcEl.getAttribute('data-srcset-' + k);
+      if (next && srcEl.getAttribute('srcset') !== next) {
+        srcEl.setAttribute('srcset', next);
+      }
+    });
+  }
+  syncShowcaseImages();
+  document.addEventListener('fanzo:languagechange', syncShowcaseImages);
+})();
+</script>
 </body>
 </html>
