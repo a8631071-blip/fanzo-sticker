@@ -202,13 +202,66 @@ const readJSON=async path=>{
  if(!response.ok)throw Error('catalog');
  return response.json();
 };
+const excel=document.getElementById('excel-export');
+const liveURL='https://raw.githubusercontent.com/a8631071-blip/fanzo-sticker/line-live/line-live.json';
+function validLive(doc){
+ return doc?.schema===1&&Array.isArray(doc.rows)&&doc.rows.every(r=>
+  ((r.type==='sticker'&&/^\d+$/.test(r.id))||(r.type==='emoji'&&/^[a-f0-9]{24}$/.test(r.id)))&&
+  typeof r.zh==='string'&&r.zh.length>0&&typeof r.cover==='string'&&
+  r.cover.startsWith('https://stickershop.line-scdn.net/')&&Array.isArray(r.keywords)&&
+  specLabels[r.type]?.includes(r.productSpec)&&
+  (r.type!=='emoji'||r.tiles?.length===4&&r.tiles.every(t=>/^\d+\.png\?v=\d+$/.test(t))));
+}
+async function readLive(){
+ const key='fanzo-line-live-v1';
+ let saved=null;
+ try{saved=JSON.parse(localStorage.getItem(key));}catch{}
+ try{
+  const r=await fetch(liveURL,{signal:AbortSignal.timeout(4500)});
+  if(!r.ok)throw Error('live');
+  const current=await r.json();
+  if(!validLive(current))throw Error('invalid');
+  try{localStorage.setItem(key,JSON.stringify(current));}catch{}
+  return current;
+ }catch{
+  if(validLive(saved))return saved;
+  try{const fallback=await readJSON('./line-live.json');if(validLive(fallback))return fallback;}catch{}
+  return {rows:[],updated:null};
+ }
+}
+function extend(base,extra){
+ const known=new Set(base.map(r=>r.type+':'+r.id));
+ const additions=[];
+ for(const r of extra){
+  const key=r.type+':'+r.id;
+  if(known.has(key))continue;
+  additions.push(r);known.add(key);
+ }
+ return [...additions,...base];
+}
+for(const button of excel.querySelectorAll('button')){
+ button.addEventListener('click',async()=>{
+  if(!data||!confirm('下載目前網站上的公開作品清單？不會覆蓋你電腦上的 Excel。'))return;
+  const note=document.getElementById('export-status');
+  button.disabled=true;
+  try{
+   const {downloadWorkbook}=await import('./export.js');
+   await downloadWorkbook(data.rows,button.dataset.export,data.date);
+   note.textContent='已產生 Excel。';
+  }catch{note.textContent='無法匯出，請重新整理後再試。';}
+  finally{button.disabled=false;}
+ });
+}
 readJSON('./catalog.json').then(async manifest=>{
- const rows=(await Promise.all(manifest.parts.map(part=>readJSON('./'+part)))).flat();
+ const [parts,live]=await Promise.all([Promise.all(manifest.parts.map(part=>readJSON('./'+part))),readLive()]);
+ const rows=extend(parts.flat(),live.rows);
  configureFacets(rows);
- data={rows:rows.map(classify)};
+ const date=[manifest.date,live.updated].filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1);
+ data={rows:rows.map(classify),date};
+ excel.hidden=false;
  state=fromURL();
  input.value=state.q;
- document.querySelector('#snapshot').textContent='清單更新：'+manifest.date;
+ document.querySelector('#snapshot').textContent='清單更新：'+date;
  render();
 }).catch(()=>{
  status.textContent='清單未能載入';const p=node('p','empty','請重新整理，或直接瀏覽 ');

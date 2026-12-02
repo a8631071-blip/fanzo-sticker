@@ -1,0 +1,33 @@
+name: LINE 作品同步
+on:
+  schedule:
+    - cron: '15 0 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/sync_line.py', 'scripts/requirements-line.txt', '.github/workflows/line-catalogue-sync.yml']
+permissions:
+  contents: write
+concurrency:
+  group: fanzo-line-catalogue-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare LINE STORE and publish verified additions
+        run: |
+          set -euo pipefail
+          python -m pip install -r scripts/requirements-line.txt
+          git fetch --no-tags origin refs/heads/line-live:refs/remotes/origin/line-live
+          git worktree add --detach "$RUNNER_TEMP/fanzo-line-data" refs/remotes/origin/line-live
+          python scripts/sync_line.py --delta "$RUNNER_TEMP/fanzo-line-data/line-live.json" --apply | tee -a "$GITHUB_STEP_SUMMARY"
+          cd "$RUNNER_TEMP/fanzo-line-data"
+          if git diff --quiet -- line-live.json; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync verified LINE STORE additions' -- line-live.json
+          git push origin HEAD:refs/heads/line-live
