@@ -460,17 +460,27 @@ img{max-width:100%;display:block}
 }
 .tool-card:hover .tool-card-foot span:first-child{color:var(--accent)}
 
-/* Section 2: Studio & Promo (60% Poster Featured + 40% Stacked Tools) */
+/* Section 2: Studio & Promo (Featured Poster + Stacked Tools, no vertical void) */
 .studio-layout{
   display:grid;
-  grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
   gap:16px;
-  align-items:stretch;
+  align-items:start;
 }
 .studio-stack{
   display:grid;
-  grid-template-rows:1fr 1fr;
-  gap:16px;
+  grid-template-rows:auto auto;
+  gap:14px;
+}
+.studio-stack .tool-card{
+  padding:15px 16px;
+}
+.studio-stack .card-preview{
+  margin-bottom:10px;
+}
+.studio-stack .tool-card-foot{
+  margin-top:10px;
+  padding-top:10px;
 }
 .tool-card.featured-poster{
   background:#fffaf2;
