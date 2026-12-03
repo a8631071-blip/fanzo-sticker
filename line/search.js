@@ -30,11 +30,14 @@ const punctuation=/[，、,。；;！？!?]$/gu;
 const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh-Hant',{granularity:'word'}):null;
 const ignore=new Set(['我','我要','我想','想','要','想要','找','找找','可以','用','用來','用的','適合','適用','在','給','和','的','一組','一套','一些','有關','相關','想找','請找','類型']);
 const aliasPattern=new RegExp([...aliases.keys()].filter(x=>/^\p{Script=Han}{2,}$/u.test(x)).sort((a,b)=>b.length-a.length).join('|'),'gu');
+// Match recognized plus-bearing labels before treating a plus as an AND separator.
+const plusLabels=['圖+字','圖+字貼圖','圖+字表情貼',...emojiPackLabels.map(normalize).filter(label=>label.includes('+'))];
+const plusLabelPattern=plusLabels.sort((a,b)=>b.length-a.length).map(label=>label.replace(/\+/gu,'\\+')).join('|');
+const queryPattern=new RegExp(String.raw`"([^"]+)"|「([^」]+)」|“([^”]+)”|((?:${plusLabelPattern})(?=$|[\s+,，、；;。！？!?])|[^\s+,，、；;]+)`,'gu');
 export function parseQuery(query){
  const types=new Set(), specs=new Set(), packs=new Set(), forms=new Set(), terms=[];
  const raw=normalize(query).replace(/^(?:我想找|我要找|幫我找|請幫我找|我想要|想找|請找)\s*/u,'');
- const pats=/"([^"]+)"|「([^」]+)」|“([^”]+)”|([^\s,，、；;]+)/gu;
- for(const m of raw.matchAll(pats)){
+ for(const m of raw.matchAll(queryPattern)){
   const exact=Boolean(m[1]||m[2]||m[3]);
   let word=(m[1]??m[2]??m[3]??m[4]).replace(punctuation,'');
   if(!exact&&Object.hasOwn(typeWords,word)){types.add(typeWords[word]);continue}
