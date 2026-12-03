@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="煩躁胖子原子動態展示牆：368 個獨立動態元素，支援深淺透明底切換、上傳 PNG 試套、慢放逐格與一鍵複製動作描述。">
+<title>動態展示牆｜煩躁胖子貼圖工作站</title>
+<meta property="og:title" content="動態展示牆｜煩躁胖子貼圖工作站">
+<meta property="og:description" content="368 個獨立實作的原子動態元素，支援深淺透明棋盤切換、上傳 PNG 試套與一鍵複製動作描述。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://a8631071-blip.github.io/fanzo-sticker/motion/">
+<meta property="og:image" content="https://a8631071-blip.github.io/fanzo-sticker/assets/og-cover.png">
+<link rel="icon" href="../assets/site-icon.png" type="image/png" sizes="192x192">
+<link rel="shortcut icon" href="../favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="desk.css">
+<script defer src="catalog.js"></script>
+<script defer src="motion.js"></script>
+<script defer src="interactive.js"></script>
+<script defer src="wall-demo.js"></script>
+<script defer src="desk.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <strong>煩躁胖子</strong>
+      <span class="brand-sep">｜</span>
+      <span class="brand-sub">動態展示牆</span>
+    </a>
+    <nav class="site-nav" aria-label="主導覽">
+      <a href="../">貼圖工作站</a>
+      <a href="../line/">LINE 作品</a>
+      <a href="https://a8631071-blip.github.io/fzpz-fonts/?lang=zh" target="_blank" rel="noopener">原創字型 ↗</a>
+      <button id="openFavs" class="nav-pill" type="button">★ 收藏清單 <b id="favBadge">0</b></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro-strip" aria-label="頁面簡介">
+    <div class="intro-copy">
+      <div class="intro-top">
+        <span class="eyebrow"><i class="eyebrow-dot" aria-hidden="true"></i> 原子動態元素參考庫</span>
+        <span class="mobile-kpi"><b id="mobileCount">0</b> 個獨立動效</span>
+      </div>
+      <h1>動態展示牆</h1>
+      <p class="intro-desc">獨立實作的原子級動態元素。可同步改字、切換深淺與透明棋盤底色、上傳 PNG 試套，並一鍵複製動作描述。</p>
+    </div>
+    <div class="intro-kpi" aria-label="統計資訊">
+      <div class="kpi-box"><strong id="totalCount">0</strong><span>獨立動效</span></div>
+      <div class="kpi-box"><strong id="shownCount">0</strong><span>目前顯示</span></div>
+    </div>
+  </section>
+
+  <section class="wall-toolbar" aria-label="篩選與控制列">
+    <div class="toolbar-primary">
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <input id="query" type="search" placeholder="搜尋名稱、編號 (如 M-001) 或關鍵字" aria-label="搜尋動效">
+      </label>
+      <button id="toggleMoreTools" class="tool-btn mobile-only" type="button" aria-expanded="false">篩選設定 ▾</button>
+    </div>
+
+    <div id="extraTools" class="toolbar-row">
+      <label class="text-box" title="修改所有牆面卡片的預覽文字">
+        <span>預覽字</span>
+        <input id="wallSample" type="text" maxlength="10" value="動態工房" autocomplete="off" aria-label="全牆預覽文字">
+      </label>
+
+      <div class="seg-group" role="group" aria-label="舞台底色">
+        <button id="themeDark" type="button" aria-pressed="true">深底</button>
+        <button id="themeLight" type="button" aria-pressed="false">淺底</button>
+        <button id="themeChecker" type="button" aria-pressed="false">棋盤</button>
+      </div>
+
+      <div class="seg-group" role="group" aria-label="播放方式">
+        <button id="modeAuto" type="button" aria-pressed="true">自動</button>
+        <button id="modeHover" type="button" aria-pressed="false">懸停</button>
+        <button id="modePress" type="button" aria-pressed="false">按壓</button>
+      </div>
+
+      <select id="sortOrder" aria-label="排序方式">
+        <option value="featured">精選優先</option>
+        <option value="id">編號順序</option>
+        <option value="category">依分類排列</option>
+        <option value="interactive">互動元件優先</option>
+      </select>
+
+      <button id="density" class="tool-btn" type="button" aria-pressed="false">緊湊檢視</button>
+    </div>
+
+    <div class="toolbar-cats">
+      <div class="cat-chips" id="filters" role="group" aria-label="分類篩選"></div>
+      <div class="toolbar-meta">
+        <span id="wallHelp"></span>
+        <button id="clearFilters" class="link-btn" type="button" hidden>清除篩選</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery-section" aria-label="動態卡片牆">
+    <div id="list" class="motion-wall"></div>
+  </section>
+</main>
+
+<dialog id="specimen" aria-labelledby="effectName">
+  <div class="modal-head">
+    <div class="modal-nav">
+      <button id="prevEffect" class="tool-btn" type="button" title="上一個 (鍵盤 ←)">← 上一個</button>
+      <button id="nextEffect" class="tool-btn" type="button" title="下一個 (鍵盤 →)">下一個 →</button>
+      <span id="modalPos" class="modal-pos"></span>
+    </div>
+    <div class="modal-actions">
+      <button id="modalFav" class="tool-btn" type="button" aria-pressed="false">☆ 收藏</button>
+      <button id="closeSpecimen" class="tool-btn" type="button" aria-label="關閉細節視窗">關閉 ×</button>
+    </div>
+  </div>
+
+  <div class="modal-stage-wrap">
+    <div class="stage" id="detailStageBox">
+      <canvas id="stage" width="880" height="490" aria-label="動效預覽畫布"></canvas>
+      <div id="interactive-stage" hidden></div>
+    </div>
+    <div class="stage-bar">
+      <div id="mThemeGroup" class="seg-group" role="group" aria-label="細節舞台底色">
+        <button id="mThemeDark" type="button" aria-pressed="true">深底</button>
+        <button id="mThemeLight" type="button" aria-pressed="false">淺底</button>
+        <button id="mThemeChecker" type="button" aria-pressed="false">透明棋盤</button>
+      </div>
+      <div id="pngTools" class="png-tools">
+        <label id="pngUploadLabel" class="tool-btn upload-label">
+          上傳 PNG 試套
+          <input id="pngUpload" type="file" accept="image/png,image/webp,image/svg+xml" hidden>
+        </label>
+        <button id="clearPng" class="tool-btn" type="button" hidden>恢復文字</button>
+        <span id="pngStatus" class="png-status"></span>
+      </div>
+      <span id="stageCapNote" class="cap-note" hidden></span>
+    </div>
+  </div>
+
+  <div class="transport">
+    <span class="time"><b id="time">0.00</b> 秒</span>
+    <input id="seek" aria-label="播放進度" type="range" min="0" max="1000" value="0">
+    <span class="length">3.60 秒</span>
+    <div class="transport-btns">
+      <button id="play" class="btn-primary" type="button">暫停</button>
+      <button id="replay" class="tool-btn" type="button">重播</button>
+      <select id="speed" aria-label="播放速度">
+        <option value="0.25">0.25 倍</option>
+        <option value="0.5">0.5 倍</option>
+        <option value="1" selected>1 倍</option>
+        <option value="1.5">1.5 倍</option>
+      </select>
+      <label class="check-box"><input id="loop" type="checkbox" checked> 循環</label>
+      <span id="cue" class="cue-pill">播放中</span>
+    </div>
+  </div>
+
+  <div class="modal-body">
+    <div class="modal-info">
+      <div class="modal-badges">
+        <span id="origin" class="badge-accent"></span>
+        <span id="srcBadge" class="badge-soft"></span>
+      </div>
+      <h2 id="effectName">手繪線條微顫</h2>
+      <p id="effectInfo" class="modal-desc"></p>
+      <div class="prompt-box">
+        <div class="prompt-head">
+          <span>可複製動作描述（給 AI 或製作參考）</span>
+          <button id="copyPromptBtn" class="btn-primary" type="button">複製動作描述</button>
+        </div>
+        <textarea id="promptText" readonly rows="3" aria-label="動作描述文字"></textarea>
+      </div>
+    </div>
+    <div class="modal-side">
+      <label class="field-label" for="sample">細節試映文字
+        <input type="text" id="sample" maxlength="12" value="動態工房" autocomplete="off">
+      </label>
+      <p class="side-tip">提示：使用鍵盤 <b>← / →</b> 可快速連續切換上、下一個動效；切到「透明棋盤」並上傳去背 PNG 可直接確認邊緣動態。</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="favDialog" aria-labelledby="favTitle">
+  <div class="modal-head">
+    <h2 id="favTitle" class="fav-title">收藏清單</h2>
+    <div class="modal-actions">
+      <button id="copyAllFavs" class="btn-primary" type="button">複製全部清單</button>
+      <button id="clearFavs" class="tool-btn" type="button">清空</button>
+      <button id="closeFavs" class="tool-btn" type="button">關閉 ×</button>
+    </div>
+  </div>
+  <div id="favList" class="fav-list"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <strong>© 2026 煩躁胖子｜貼圖工作站</strong>
+      <p>本頁所有動態皆為獨立實作之原子級展示元素；涵蓋常見 CSS 微互動、WebGL/Shader 程序原理、紙藝動態與 MIT 開源動態設計概念彙整，供創作者預覽與參考使用。</p>
+    </div>
+    <div class="footer-links">
+      <a href="../">返回貼圖工作站</a>
+      <a href="https://github.com/a8631071-blip/fanzo-sticker" target="_blank" rel="noopener">GitHub (MIT) ↗</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
