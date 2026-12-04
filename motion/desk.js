@@ -539,7 +539,9 @@ function rebuild() {
       const mini = make('span', 'wall-mini');
       mini.inert = true;
       mini.setAttribute('aria-hidden', 'true');
-      mini.addEventListener('click', e => e.stopPropagation());
+      for (const ev of ['click', 'keydown', 'keyup', 'pointerdown', 'pointerup', 'input', 'change', 'drop']) {
+        mini.addEventListener(ev, e => e.stopPropagation());
+      }
       tile.append(mini);
       item.mini = mini;
     } else {
@@ -581,6 +583,7 @@ function rebuild() {
       triggerTile();
     };
     tile.onkeydown = e => {
+      if (!e.isTrusted || e.target !== tile) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         triggerTile();
