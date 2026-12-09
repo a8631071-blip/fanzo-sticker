@@ -221,20 +221,21 @@ function validLive(doc){
 }
 async function readLive(){
  const key='fanzo-line-live-v1';
- let saved=null;
+ const fallback=readJSON('./line-live.json').catch(()=>null);
+ let saved=null,current=null;
  try{saved=JSON.parse(localStorage.getItem(key));}catch{}
  try{
-  const r=await fetch(liveURL,{signal:AbortSignal.timeout(4500)});
-  if(!r.ok)throw Error('live');
-  const current=await r.json();
-  if(!validLive(current))throw Error('invalid');
-  try{localStorage.setItem(key,JSON.stringify(current));}catch{}
-  return current;
- }catch{
-  if(validLive(saved))return saved;
-  try{const fallback=await readJSON('./line-live.json');if(validLive(fallback))return fallback;}catch{}
-  return {rows:[],updated:null};
- }
+  const r=await fetch(liveURL,{cache:'no-store',signal:AbortSignal.timeout(4500)});
+  if(r.ok)current=await r.json();
+ }catch{}
+ // The public GitHub CDN can briefly return an older branch snapshot after a release.
+ // A valid, newer bundled copy must not be hidden by an old network or browser cache.
+ const candidates=[current,saved,await fallback].filter(validLive);
+ const best=candidates.reduce((newest,doc)=>
+  newest===null||(doc.updated??'')>(newest.updated??'')?doc:newest,null);
+ if(!best)return {rows:[],updated:null};
+ try{localStorage.setItem(key,JSON.stringify(best));}catch{}
+ return best;
 }
 function extend(base,extra){
  const known=new Set(base.map(r=>r.type+':'+r.id));
