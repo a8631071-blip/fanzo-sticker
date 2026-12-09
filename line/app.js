@@ -205,12 +205,19 @@ const readJSON=async path=>{
 const excel=document.getElementById('excel-export');
 const liveURL='https://raw.githubusercontent.com/a8631071-blip/fanzo-sticker/line-live/line-live.json';
 function validLive(doc){
- return doc?.schema===1&&Array.isArray(doc.rows)&&doc.rows.every(r=>
-  ((r.type==='sticker'&&/^\d+$/.test(r.id))||(r.type==='emoji'&&/^[a-f0-9]{24}$/.test(r.id)))&&
-  typeof r.zh==='string'&&r.zh.length>0&&typeof r.cover==='string'&&
-  r.cover.startsWith('https://stickershop.line-scdn.net/')&&Array.isArray(r.keywords)&&
-  specLabels[r.type]?.includes(r.productSpec)&&
-  (r.type!=='emoji'||r.tiles?.length===4&&r.tiles.every(t=>/^\d+\.png\?v=\d+$/.test(t))));
+ return doc?.schema===1&&Array.isArray(doc.rows)&&doc.rows.every(r=>{
+  if(typeof r?.id!=='string'||typeof r.zh!=='string'||!r.zh||
+     typeof r.cover!=='string'||!Array.isArray(r.keywords))return false;
+  if(r.type==='theme'){
+   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(r.id)||r.productSpec!=='LINE 主題')return false;
+   const prefix='https://shop.line-scdn.net/themeshop/v1/products/'+
+    [r.id.slice(0,2),r.id.slice(2,4),r.id.slice(4,6),r.id].join('/')+'/';
+   return r.cover.startsWith(prefix)&&/^\d+\/WEBSTORE\/icon_198x278\.png$/.test(r.cover.slice(prefix.length));
+  }
+  return ((r.type==='sticker'&&/^\d+$/.test(r.id))||(r.type==='emoji'&&/^[a-f0-9]{24}$/.test(r.id)))&&
+   r.cover.startsWith('https://stickershop.line-scdn.net/')&&specLabels[r.type]?.includes(r.productSpec)&&
+   (r.type!=='emoji'||Array.isArray(r.tiles)&&r.tiles.length===4&&r.tiles.every(t=>/^\d+\.png\?v=\d+$/.test(t)));
+ });
 }
 async function readLive(){
  const key='fanzo-line-live-v1';

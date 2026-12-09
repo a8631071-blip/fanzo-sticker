@@ -12,9 +12,13 @@ from lxml import html
 
 ROOT = "https://store.line.me"
 AUTHOR = "/stickershop/author/5965541/zh-Hant"
+THEME_AUTHOR = "/themeshop/author/11555829/zh-Hant"
 NAME = "煩躁胖子"
 UA = "FanzoCatalogueSync/1.0 (+https://a8631071-blip.github.io/fanzo-sticker/line/)"
 URL = re.compile(r"/(stickershop|emojishop)/product/([a-f0-9]+)/zh-Hant")
+UUID = r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}"
+THEME_URL = re.compile(rf"/themeshop/product/({UUID})/zh-Hant")
+THEME_CDN = "https://shop.line-scdn.net/themeshop/v1/products/"
 CDN = "https://stickershop.line-scdn.net"
 TW = timezone(timedelta(hours=8))
 ROBOTS = RobotFileParser()
@@ -38,8 +42,8 @@ def page(path):
 def scalar(node,xpath):
     return node.xpath("string(" + xpath + ")").strip()
 
-def inventory(p):
-    doc=page(AUTHOR + (f"?page={p}" if p>1 else ""))
+def inventory(p,author=AUTHOR):
+    doc=page(author + (f"?page={p}" if p>1 else ""))
     title=doc.xpath('//*[@data-test="author-name"]/parent::*')
     if len(title)!=1 or scalar(title[0],'.//*[@data-test="author-name"]')!=NAME:
         raise ValueError(f"Unexpected creator, page {p}")
@@ -51,14 +55,21 @@ def inventory(p):
     out=[]
     for node in doc.xpath('//*[@data-test="author-item"]'):
         href=scalar(node,"a/@href")
-        m=URL.fullmatch(href)
-        if not m:
-            raise ValueError("Unexpected product href "+href)
-        shop,product=m.groups()
+        if author==THEME_AUTHOR:
+            m=THEME_URL.fullmatch(href)
+            if not m:
+                raise ValueError("Unexpected theme href "+href)
+            kind,product="theme",m[1]
+        else:
+            m=URL.fullmatch(href)
+            if not m:
+                raise ValueError("Unexpected product href "+href)
+            shop,product=m.groups()
+            kind="sticker" if shop=="stickershop" else "emoji"
         title=scalar(node,'.//*[@data-test="item-name"]')
         if not title:
             raise ValueError("Missing title in listing")
-        out.append(("sticker" if shop=="stickershop" else "emoji",product,title,href))
+        out.append((kind,product,title,href))
     if not out:
         raise ValueError("Empty creator listing")
     return int(n[1].replace(",","")),out,scalar(doc,'//*[@data-test="next-btn"]/@href')
@@ -96,11 +107,19 @@ def product(entry):
     if scalar(d,'//meta[@property="og:url"]/@content')!=ROOT+path:
         raise ValueError("Product canonical URL changed")
     author=d.xpath(f'//*[@data-test="{kind}-author"]')
-    if len(author)!=1 or author[0].text_content().strip()!=NAME or author[0].get("href") not in (AUTHOR,"/emojishop/author/11555830/zh-Hant"):
+    expected_author=(THEME_AUTHOR,) if kind=="theme" else (AUTHOR,"/emojishop/author/11555830/zh-Hant")
+    if len(author)!=1 or author[0].text_content().strip()!=NAME or author[0].get("href") not in expected_author:
         raise ValueError("Product author could not be verified")
     if scalar(d,f'//*[@data-test="{kind}-name-title"]')!=title or len(d.xpath('//*[@data-test="purchase-btn"]'))!=1:
         raise ValueError("Item title changed mid-sync or is not purchasable")
     cover=scalar(d,'//meta[@property="og:image"]/@content')
+    if kind=="theme":
+        prefix=f"{THEME_CDN}{pid[:2]}/{pid[2:4]}/{pid[4:6]}/{pid}/"
+        if not cover.startswith(prefix) or not re.fullmatch(r"[0-9]+/WEBSTORE/icon_198x278\.png",cover[len(prefix):]):
+            raise ValueError("Unexpected theme cover")
+        return {"type":"theme","id":pid,"zh":title,"en":"","cover":cover,"keywords":[],
+                "searchText":scalar(d,'//meta[@property="og:description"]/@content'),
+                "reviewPending":True,"productSpec":"LINE 主題"}
     prefix=CDN+("/sticonshop/v1/product/" if kind=="emoji" else "/stickershop/v1/product/")+pid+"/"
     if not cover.startswith(prefix) or not re.fullmatch(r"[^/]+/main\.png(?:\?v=\d+)?",cover[len(prefix):]):
         raise ValueError("Unexpected product cover")
@@ -123,22 +142,29 @@ def product(entry):
         result.update(productSpec=sticker_spec(d,vals))
     return result
 
-def run(base,delta,apply):
-    ROBOTS.parse(download("/robots.txt").decode("utf8").splitlines())
-    first,rows,next_page=inventory(1)
+def inventory_all(author):
+    first,rows,next_page=inventory(1,author)
     if first<len(rows):
         raise ValueError("Published item count is inconsistent")
     pages=(first+len(rows)-1)//len(rows)
     if pages>MAX_PAGES:
         raise ValueError("Catalogue exceeds safe sync limit")
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for p,(n,batch,nxt) in enumerate(pool.map(inventory,range(2,pages+1)),2):
+        for p,(n,batch,nxt) in enumerate(pool.map(lambda p: inventory(p,author),range(2,pages+1)),2):
             if n!=first or (p<pages and nxt!=f"?page={p+1}") or (p==pages and nxt):
                 raise ValueError(f"Creator list changed or was incomplete on page {p}")
             rows.extend(batch)
     keys=[(kind,pid) for kind,pid,_,_ in rows]
     if len(keys)!=first or len(set(keys))!=first or (pages>1 and next_page!="?page=2") or (pages==1 and next_page):
         raise ValueError("Creator pages do not exactly match LINE's published count; retain the last good version")
+    return rows,pages
+
+def run(base,delta,apply):
+    ROBOTS.parse(download("/robots.txt").decode("utf8").splitlines())
+    shop_rows,shop_pages=inventory_all(AUTHOR)
+    theme_rows,theme_pages=inventory_all(THEME_AUTHOR)
+    rows=shop_rows+theme_rows
+    keys={row[:2] for row in rows}
     existing=json.loads(delta.read_text()) if delta.exists() else {"schema":1,"updated":None,"rows":[]}
     if existing["schema"]!=1:
         raise ValueError("Unrecognized live catalogue schema")
@@ -146,14 +172,15 @@ def run(base,delta,apply):
     known={(r["type"],r["id"]) for part in core["parts"] for r in json.loads((base/part).read_text())}
     old={(r["type"],r["id"]) for r in existing["rows"]}
     new=[entry for entry in rows if entry[:2] not in known|old]
-    missing={key for key in (known|old)-set(keys) if key[0]!="theme"}
-    print(f"LINE: {first} items / {pages} pages; {len(new)} new; {len(missing)} existing LINE IDs absent (retained)",flush=True)
+    missing=(known|old)-keys
+    print(f"LINE: {len(shop_rows)} stickers/emoji ({shop_pages} pages) and {len(theme_rows)} themes ({theme_pages} pages); "
+          f"{len(new)} new; {len(missing)} existing LINE IDs absent (retained)",flush=True)
     if len(new)>MAX_NEW:
         raise ValueError("Unexpectedly large set of additions; review before publishing")
     with ThreadPoolExecutor(max_workers=3) as pool:
         additions=list(pool.map(product,new))
     for r in additions:
-        print(r["id"],r["zh"],r["productSpec"],r["previewCount"],flush=True)
+        print(r["id"],r["zh"],r["productSpec"],r.get("previewCount",""),flush=True)
     if additions and apply:
         doc={"schema":1,"updated":datetime.now(TW).date().isoformat(),"rows":additions+existing["rows"]}
         tmp=delta.with_suffix(".tmp")
