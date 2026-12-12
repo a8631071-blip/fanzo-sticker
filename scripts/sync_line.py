@@ -199,6 +199,17 @@ def run(base,delta,apply):
     rows=shop_rows+theme_rows
     keys={row[:2] for row in rows}
     existing=json.loads(delta.read_text()) if delta.exists() else {"schema":1,"updated":None,"rows":[]}
+    try:
+        backfill=json.loads((Path(__file__).parent/"backfill_keywords.json").read_text())
+    except Exception:
+        backfill={}
+    changed=False
+    for r in existing["rows"]:
+        if not r.get("keywords"):
+            kw=backfill.get(r["id"]) or derive_keywords(r.get("zh",""),r.get("searchText",""),r.get("productSpec",""))
+            if kw:
+                r["keywords"]=kw
+                changed=True
     if existing["schema"]!=1:
         raise ValueError("Unrecognized live catalogue schema")
     core=json.loads((base/"catalog.json").read_text())
@@ -214,7 +225,7 @@ def run(base,delta,apply):
         additions=list(pool.map(product,new))
     for r in additions:
         print(r["id"],r["zh"],r["productSpec"],r.get("previewCount",""),flush=True)
-    if additions and apply:
+    if (additions or changed) and apply:
         doc={"schema":1,"updated":datetime.now(TW).date().isoformat(),"rows":additions+existing["rows"]}
         tmp=delta.with_suffix(".tmp")
         tmp.write_text(json.dumps(doc,ensure_ascii=False,separators=(",",":"))+"\n")
