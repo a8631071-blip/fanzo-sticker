@@ -101,6 +101,37 @@ def sticker_spec(d,tiles):
         raise ValueError("Sticker resources conflict with the displayed static type")
     return labels[t]
 
+VOCAB = {
+    "豬": "豬", "小豬": "豬", "貓": "貓", "狗": "狗", "狗狗": "狗",
+    "熊貓": "熊貓", "青蛙": "青蛙", "鴨": "鴨子", "羊": "羊", "雞": "雞",
+    "蘑菇": "蘑菇", "怪獸": "怪獸", "大叔": "眼鏡大叔", "動物": "動物",
+    "晚安": "晚安", "早安": "早安", "聖誕": "聖誕", "平安夜": "聖誕",
+    "新年": "新年", "生日": "生日", "職場": "職場", "上班": "職場",
+    "工作": "工作回覆", "工地": "工地", "教會": "信仰", "信仰": "信仰",
+    "路上小心": "關心", "關心": "關心", "抱抱": "抱抱", "愛心": "愛心",
+    "無字": "無字表情", "情緒": "情緒反應", "可愛": "可愛", "吐槽": "吐槽",
+    "厭世": "厭世", "曖昧": "曖昧", "戀愛": "戀愛", "告白": "告白",
+    "委屈": "委屈", "生氣": "生氣", "開心": "開心", "搞笑": "搞笑",
+    "日常": "日常回覆", "回覆": "日常回覆", "兩字": "兩字回覆",
+    "英文": "英文短句", "台語": "台語", "迷因": "迷因",
+    "塗鴉": "塗鴉", "手寫": "手寫", "蠟筆": "蠟筆", "黏土": "黏土",
+    "像素": "像素", "霓虹": "霓虹", "彩色": "彩色字", "黑白": "黑白線稿",
+}
+
+def derive_keywords(title, description, spec=""):
+    text = f"{title} {description}"
+    found = []
+    for word, tag in VOCAB.items():
+        if word in text and tag not in found:
+            found.append(tag)
+    for part in re.split(r"[・｜|，,、：:\s]+", title):
+        part = part.strip("（）()！!？?")
+        if 2 <= len(part) <= 6 and part not in found:
+            found.append(part)
+    if "動態" in spec and "動態" not in found:
+        found.append("動態")
+    return found[:6]
+
 def product(entry):
     kind,pid,title,path=entry
     d=page(path)
@@ -113,11 +144,12 @@ def product(entry):
     if scalar(d,f'//*[@data-test="{kind}-name-title"]')!=title or len(d.xpath('//*[@data-test="purchase-btn"]'))!=1:
         raise ValueError("Item title changed mid-sync or is not purchasable")
     cover=scalar(d,'//meta[@property="og:image"]/@content')
+    description=scalar(d,'//meta[@property="og:description"]/@content')
     if kind=="theme":
         prefix=f"{THEME_CDN}{pid[:2]}/{pid[2:4]}/{pid[4:6]}/{pid}/"
         if not cover.startswith(prefix) or not re.fullmatch(r"[0-9]+/WEBSTORE/icon_198x278\.png",cover[len(prefix):]):
             raise ValueError("Unexpected theme cover")
-        return {"type":"theme","id":pid,"zh":title,"en":"","cover":cover,"keywords":[],
+        return {"type":"theme","id":pid,"zh":title,"en":"","cover":cover,"keywords":derive_keywords(title,description,"LINE 主題"),
                 "searchText":scalar(d,'//meta[@property="og:description"]/@content'),
                 "reviewPending":True,"productSpec":"LINE 主題"}
     prefix=CDN+("/sticonshop/v1/product/" if kind=="emoji" else "/stickershop/v1/product/")+pid+"/"
@@ -126,7 +158,7 @@ def product(entry):
     vals=[json.loads(s) for s in d.xpath('//*[contains(concat(" ",normalize-space(@class)," ")," FnStickerPreviewItem ")]/@data-preview')]
     if len(vals)<8 or len({str(t['id']) for t in vals})!=len(vals):
         raise ValueError("Product previews are incomplete")
-    result={"type":kind,"id":pid,"zh":title,"en":"","cover":cover,"keywords":[],"reviewPending":True,"previewCount":len(vals)}
+    result={"type":kind,"id":pid,"zh":title,"en":"","cover":cover,"keywords":[],"searchText":description,"reviewPending":True,"previewCount":len(vals)}
     if kind=="emoji":
         modes={t["type"] for t in vals}
         if len(modes)!=1 or not modes<= {"static","animation"}:
