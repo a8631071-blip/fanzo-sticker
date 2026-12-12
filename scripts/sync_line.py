@@ -172,6 +172,7 @@ def product(entry):
         result.update(tiles=tiles,emojiPack=emoji_group(len(vals)),emojiCount=len(vals),productSpec="動態表情貼" if "animation" in modes else "靜態表情貼")
     else:
         result.update(productSpec=sticker_spec(d,vals))
+    result["keywords"]=derive_keywords(title,description,result.get("productSpec",""))
     return result
 
 def inventory_all(author):
