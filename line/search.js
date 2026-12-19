@@ -199,9 +199,10 @@ function classifyIpSpecies(row){
  for(const [rule,name] of rules)if(rule.test(text)){leaf=name;break}
  if(!leaf&&series.includes('動物'))leaf='一般動物';
  if(!leaf){
+  const abstractPattern=row.type==='theme'&&/聖紋|紋集|法陣|流光|晶紋|礦晶|光紋|星紋|曜紋|芯紋|墨流|溯流|月輪|聖域|冰月|金紋/.test(text);
   const pureText=row.verifiedVisual==='純字'||(row.emojiPack&&row.emojiPack!=='一般表情貼')||
-   /字母|假名|注音|英文字|數字符號|平假名|片假名|常用語|常用詞|回覆|一字|單字|印章|文字|字很有戲|彩字|字字|拼字|稱呼|稱謂|你我他|流篆|百態|百感|信仰|祈福|祝福|早安|職場|職間|人間|替代之間|人際|戀語|戀愛|愛情|心情|情緒|圖示|符號|聖紋|紋集|法陣|流光|晶紋|礦晶|字母貼|台式|代替詞|光紋|星紋|聖紋|曜紋|芯紋|墨流|溯流|月輪|聖域|冰月/.test(text);
-  leaf=pureText?'純文字':'擬人生物';
+   /字母|假名|注音|英文字|數字符號|平假名|片假名|印章|文字|字很有戲|彩字|字字|拼字|流篆|字母貼/.test(text);
+  leaf=abstractPattern?'圖騰紋樣':pureText?'純文字':'擬人生物';
  }
  return {ip:[...ip],species:speciesPath(leaf)};
 }
