@@ -133,6 +133,7 @@ function render(){
    for(const label of list){
      const n=counts.get(label)??0;
      if(!n&&['purpose','style','ip'].includes(k)&&state.filters[k]!==label)continue;
+     if(k==='ip'&&n<3&&state.filters[k]!==label)continue;
      if(k==='productSpec'&&!data.rows.some(r=>r.type===scoped&&r.productSpec===label)&&state.filters[k]!==label)continue;
      const option=new Option((k==='emojiPack'?packDisplay[label]:k==='species'?speciesDisplay[label]:label)+'（'+n+'）',label);option.disabled=n===0&&state.filters[k]!==label;
      select.add(option);

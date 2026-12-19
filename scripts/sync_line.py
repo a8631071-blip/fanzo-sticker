@@ -132,6 +132,39 @@ def derive_keywords(title, description, spec=""):
         found.append("動態")
     return found[:6]
 
+SPECIES_RULES=[(r"教會","教會"),(r"達摩","達摩"),(r"財神","財神"),(r"咬字獸","咬字獸"),
+(r"柴犬|柴柴|柴阿倔","柴犬"),(r"法鬥","法鬥"),(r"熊貓|瞇半拍","熊貓"),(r"浣熊","浣熊"),(r"水豚","水豚"),
+(r"青蛙|蛙","青蛙"),(r"倉鼠","倉鼠"),(r"企鵝","企鵝"),(r"刺蝟|噗刺球","刺蝟"),(r"大象|小象","大象"),
+(r"松鼠","松鼠"),(r"狐狸|星鎧狐|霜耳","狐狸"),(r"恐龍","恐龍"),(r"鴨|扣鴨","鴨子"),(r"烏鴉","烏鴉"),
+(r"米啾蛋|雞","雞"),(r"貓","貓"),(r"羊|咩|捲咩咚","羊"),(r"豬","豬"),(r"熊","一般熊"),(r"藍啾|鳥|啾","一般鳥"),
+(r"黑青犬|狗狗|小狗","一般狗"),(r"怪獸","怪獸"),(r"鬼魂|小白飄|阿鬼仔","鬼魂"),(r"蘑菇|孤菇|菇","蘑菇"),
+(r"橡果|萬橡仔","橡果"),(r"機器人|鐵豆","機器人"),(r"抹布","抹布"),
+(r"煩躁胖子|眼鏡大叔|大叔|鬍渣|派阿白|懶教人|缺角74|睏包仔|歐練","男人")]
+PURPOSE_RULES=[(r"職場|上班|辦公|加班|開工|收工|工地","職場"),(r"早安|晚安|問候","問候"),
+(r"聖誕|新年|生日|節慶|祝福","節慶祝福"),(r"吐槽|厭世|幹話","吐槽搞笑"),(r"字母|假名|注音","字母拼字"),
+(r"英文","英文回覆"),(r"台語","台語回覆"),(r"關心|抱抱|愛心|想你","關心"),(r"祈福|教會|信仰|平安|達摩|財神","祈福"),
+(r"情緒|心情","情緒反應"),(r"無字|純圖","無字表情"),(r"回覆|接話|日常","日常回覆")]
+STYLE_RULES=[(r"手寫|手繪","手寫"),(r"蠟筆","蠟筆"),(r"像素|點陣","像素"),(r"黏土","黏土"),(r"霓虹|螢光","霓虹"),
+(r"水彩","水彩"),(r"毛筆|書法","毛筆書法"),(r"印章","印章"),(r"塗鴉","塗鴉"),(r"漫畫","漫畫"),
+(r"彩色字|彩字","彩色字"),(r"黑白","黑白線稿"),(r"拼布","拼布"),(r"泡泡","泡泡"),(r"油畫","油畫"),(r"可愛|萌","可愛")]
+def classify_basic(row):
+    """Fill IP/species/purpose/style/keywords for new rows; visual form needs image review."""
+    text=row.get("zh","")+" "+row.get("searchText","")+" "+" ".join(row.get("keywords") or [])
+    pref=re.split(r"[・｜|，,、：:\-－\s]+",row.get("zh",""))[0].strip("（）()！!？?")
+    row.setdefault("ip",[pref] if 2<=len(pref)<=8 else [row.get("zh","")[:10]])
+    if not row.get("species"):
+        row["species"]=next((name for pat,name in SPECIES_RULES if re.search(pat,text)),"擬人生物")
+    for field,rules,default in (("purpose",PURPOSE_RULES,"主題裝飾" if row.get("type")=="theme" else "日常回覆"),
+                                ("style",STYLE_RULES,"主題插畫" if row.get("type")=="theme" else "角色插畫")):
+        vals=list(row.get(field) or [])
+        for pat,name in rules:
+            if re.search(pat,text) and name not in vals: vals.append(name)
+        row[field]=(vals or [default])[:4]
+    kw=list(row.get("keywords") or [])+row["ip"]+[row["species"]]+row["purpose"]+row["style"]
+    row["keywords"]=list(dict.fromkeys(kw))[:10]
+    row.setdefault("contentKey",row.get("zh","")+"\u0000"+"\u0000".join(sorted(row["keywords"])))
+    return row
+
 def product(entry):
     kind,pid,title,path=entry
     d=page(path)
@@ -149,9 +182,9 @@ def product(entry):
         prefix=f"{THEME_CDN}{pid[:2]}/{pid[2:4]}/{pid[4:6]}/{pid}/"
         if not cover.startswith(prefix) or not re.fullmatch(r"[0-9]+/WEBSTORE/icon_198x278\.png",cover[len(prefix):]):
             raise ValueError("Unexpected theme cover")
-        return {"type":"theme","id":pid,"zh":title,"en":"","cover":cover,"keywords":derive_keywords(title,description,"LINE 主題"),
+        return classify_basic({"type":"theme","id":pid,"zh":title,"en":"","cover":cover,"keywords":derive_keywords(title,description,"LINE 主題"),
                 "searchText":scalar(d,'//meta[@property="og:description"]/@content'),
-                "reviewPending":True,"productSpec":"LINE 主題"}
+                "reviewPending":True,"productSpec":"LINE 主題"})
     prefix=CDN+("/sticonshop/v1/product/" if kind=="emoji" else "/stickershop/v1/product/")+pid+"/"
     if not cover.startswith(prefix) or not re.fullmatch(r"[^/]+/main\.png(?:\?v=\d+)?",cover[len(prefix):]):
         raise ValueError("Unexpected product cover")
@@ -173,7 +206,7 @@ def product(entry):
     else:
         result.update(productSpec=sticker_spec(d,vals))
     result["keywords"]=derive_keywords(title,description,result.get("productSpec",""))
-    return result
+    return classify_basic(result)
 
 def inventory_all(author):
     first,rows,next_page=inventory(1,author)
@@ -203,8 +236,18 @@ def run(base,delta,apply):
         backfill=json.loads((Path(__file__).parent/"backfill_keywords.json").read_text())
     except Exception:
         backfill={}
+    try:
+        classification=json.loads((Path(__file__).parent/"backfill_classification.json").read_text())
+    except Exception:
+        classification={}
     changed=False
     for r in existing["rows"]:
+        fill=classification.get(r["id"]) or {}
+        for k,v in fill.items():
+            if not r.get(k) or (k=="keywords" and len(r.get(k) or [])<len(v)):
+                r[k]=v; changed=True
+        if not r.get("ip") or not r.get("species"):
+            classify_basic(r); changed=True
         if not r.get("keywords"):
             kw=backfill.get(r["id"]) or derive_keywords(r.get("zh",""),r.get("searchText",""),r.get("productSpec",""))
             if kw:

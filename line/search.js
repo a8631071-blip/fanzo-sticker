@@ -169,6 +169,7 @@ export const speciesDisplay=Object.fromEntries(speciesOrder.map(name=>{
 }));
 const ipNames=['煩躁胖子','咬字獸','達摩','糯糰','刀疤霆','雙雙','派阿白','缺角74','艦長','蠟芽仔','糯耳咩','墨臉球','星鎧狐','木豆柴','萬橡仔','鐵豆','黑青犬','肉耳鬥','孤菇','蠢萌柴柴','霜耳','彩尾貓','笑拇仔','焰鼻豬','柔邊','三角Q仔','懶教人','懶得教人','小白飄','牙咧小X仔','阿鵑姐','沐沐','暖心柴柴','水豚奶呼呼','森林郵差小浣熊','福福達摩','紫糯捏捏','藍啾阿趕','鬧角仔','小白丸','系哩','肥滋滋','歹命抹布'];
 function classifyIpSpecies(row){
+ if(row.ip?.length&&row.species)return {ip:row.ip,species:speciesPath(row.species)};
  const series=row.series??[];
  const text=[row.zh,...(row.keywords??[]),...(row.purpose??[]),...series].join(' ');
  const ip=new Set();
@@ -240,7 +241,7 @@ export function themeKeywords(row){
 }
 // 貼圖與表情貼同標題且關鍵字完全相同者視為同一內容，只留貼圖一組；主題不去重。
 export function dedupeRows(rows){
- const key=row=>row.zh+'\u0000'+[...(row.keywords??[])].sort().join('\u0000');
+ const key=row=>row.contentKey??(row.zh+'\u0000'+[...(row.keywords??[])].sort().join('\u0000'));
  const stickerKeys=new Set(rows.filter(r=>r.type==='sticker').map(key));
  return rows.filter(row=>row.type!=='emoji'||!stickerKeys.has(key(row)));
 }
@@ -252,6 +253,7 @@ export function configureFacets(rows){
    if(!Object.hasOwn(facets[key],label))facets[key][label]=/$a/u;
   }
   for(const label of classifyIpSpecies(row).ip)if(!Object.hasOwn(facets.ip,label))facets.ip[label]=/$a/u;
+  for(const key of ['purpose','style'])for(const label of row[key]??[])if(!Object.hasOwn(facets[key],label))facets[key][label]=/$a/u;
  }
 }
 export function classify(row){
@@ -265,10 +267,11 @@ export function classify(row){
   labels.emojiPack=row.type==='emoji'&&Object.hasOwn(facets.emojiPack,row.emojiPack)?[row.emojiPack,...(row.emojiPack==='一般表情貼'?[]:['全部字母表情貼'])]:[];
   for(const key of ['purpose','style'])labels[key]=row[key]??[];
  }
+ if(row.type==='theme')for(const key of ['purpose','style'])if(row[key]?.length)labels[key]=row[key];
  const classified=classifyIpSpecies(row);
  labels.ip=classified.ip;
  labels.species=classified.species;
- const keywords=row.type==='theme'?themeKeywords(row):(row.keywords??[]);
+ const keywords=row.type==='theme'?[...new Set([...(row.keywords??[]),...themeKeywords(row)])].slice(0,12):(row.keywords??[]);
  const packTags=[];
  if(row.emojiPack&&row.emojiPack!=='一般表情貼'){
   packTags.push('字母表情貼','字母');
