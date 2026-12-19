@@ -200,8 +200,8 @@ function classifyIpSpecies(row){
  if(!leaf&&series.includes('動物'))leaf='一般動物';
  if(!leaf){
   const abstractPattern=row.type==='theme'&&/聖紋|紋集|法陣|流光|晶紋|礦晶|光紋|星紋|曜紋|芯紋|墨流|溯流|月輪|聖域|冰月|金紋/.test(text);
-  const pureText=row.verifiedVisual==='純字'||(row.emojiPack&&row.emojiPack!=='一般表情貼')||
-   /字母|假名|注音|英文字|數字符號|平假名|片假名|印章|文字|字很有戲|彩字|字字|拼字|流篆|字母貼/.test(text);
+  // 純文字=沒有圖只有文字:只認已驗證純字,且字母/假名包有角色圖案不算
+  const pureText=row.verifiedVisual==='純字'&&!(row.emojiPack&&row.emojiPack!=='一般表情貼')&&!/字母|假名/.test(row.zh);
   leaf=abstractPattern?'圖騰紋樣':pureText?'純文字':'擬人生物';
  }
  return {ip:[...ip],species:speciesPath(leaf)};
