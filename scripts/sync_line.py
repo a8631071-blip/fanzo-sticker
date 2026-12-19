@@ -242,9 +242,11 @@ def run(base,delta,apply):
         classification={}
     changed=False
     for r in existing["rows"]:
+        # 人工分類表為準：形式/IP/物種/情境/風格/關鍵字/contentKey 逐欄覆寫自動分類，
+        # 避免新作先被自動帶入的欄位擋住人工修正，也讓去重鍵回到 live 資料。
         fill=classification.get(r["id"]) or {}
         for k,v in fill.items():
-            if not r.get(k) or (k=="keywords" and len(r.get(k) or [])<len(v)):
+            if r.get(k)!=v:
                 r[k]=v; changed=True
         if not r.get("ip") or not r.get("species"):
             classify_basic(r); changed=True
