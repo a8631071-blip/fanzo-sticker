@@ -1,4 +1,4 @@
-import {matchRows, facets, classify, filterRows, tokens, parseQuery, specLabels, packOrder, packDisplay, configureFacets} from './search.js';
+import {matchRows, facets, classify, filterRows, tokens, parseQuery, specLabels, packOrder, packDisplay, configureFacets, speciesOrder, speciesDisplay, dedupeRows} from './search.js';
 
 const source='https://store.line.me/stickershop/author/5965541/zh-Hant';
 const labels={all:'全部',sticker:'貼圖',emoji:'表情貼',theme:'主題'};
@@ -42,6 +42,7 @@ function fromURL(){
   const p=new URLSearchParams(location.search);
   const type=p.get('type');
   const filters=Object.fromEntries(Object.entries(facets).map(([k,entries])=>[k, (k==='visual'&&p.get(k)==='圖文混合')?'圖＋字':Object.hasOwn(entries,p.get(k))?p.get(k):'']));
+  if(!filters.ip&&p.get('series')&&Object.hasOwn(facets.ip,p.get('series')))filters.ip=p.get('series');
   const mode=modes.includes(type)?type:'all', q=(p.get('q')??'').slice(0,160).trim();
   return {filters:cleanFilters(mode,q,filters),type:mode,q,page:Math.max(1,Number.parseInt(p.get('page'),10)||1)};
 }
@@ -120,20 +121,20 @@ function render(){
  const known=contextRows.filter(r=>r.labels.visual.length).length;
  coverage.hidden=scoped==='theme'||known===contextRows.length||!(state.filters.visual||parseQuery(state.q).forms.size);
  coverage.textContent='內容形式目前依已有標註篩選（'+fmt.format(known)+'／'+fmt.format(contextRows.length)+' 組）。取消這項條件可繼續搜尋全部作品。';
- if(state.filters.purpose||state.filters.series)document.querySelector('#extra-filters').open=true;
+ if(state.filters.purpose||state.filters.ip||state.filters.species)document.querySelector('#extra-filters').open=true;
  const eligible=filterRows(queried,state.filters);
  for(const [k,select] of Object.entries(selects)){
-   const candidates=filterRows(queried,{...state.filters,[k]:''}).filter(r=>state.type==='all'||r.type===state.type);
-   const base={purpose:'不限情境',visual:'不限形式',series:'不限系列',style:'不限風格',productSpec:'不限規格',emojiPack:'不限組別'}[k];
+   const candidates=filterRows(queried,{...state.filters,[k]:''}).filter(r=>['ip','species'].includes(k)||state.type==='all'||r.type===state.type);
+   const base={purpose:'不限情境',visual:'不限形式',ip:'不限IP',species:'不限物種',style:'不限風格',productSpec:'不限規格',emojiPack:'不限組別'}[k];
    select.replaceChildren(new Option(base,''));
-   const list=k==='productSpec'?(specLabels[scoped]??[]):k==='emojiPack'?packOrder:k==='visual'?['純字','純圖','圖＋字']:Object.keys(facets[k]).sort((a,b)=>a.localeCompare(b,'zh-TW'));
+   const list=k==='productSpec'?(specLabels[scoped]??[]):k==='emojiPack'?packOrder:k==='visual'?['純字','純圖','圖＋字']:k==='species'?speciesOrder:Object.keys(facets[k]).sort((a,b)=>a.localeCompare(b,'zh-TW'));
    const counts=new Map();
    for(const row of candidates)for(const label of row.labels[k])counts.set(label,(counts.get(label)??0)+1);
    for(const label of list){
      const n=counts.get(label)??0;
-     if(!n&&['purpose','style','series'].includes(k)&&state.filters[k]!==label)continue;
+     if(!n&&['purpose','style','ip'].includes(k)&&state.filters[k]!==label)continue;
      if(k==='productSpec'&&!data.rows.some(r=>r.type===scoped&&r.productSpec===label)&&state.filters[k]!==label)continue;
-     const option=new Option((k==='emojiPack'?packDisplay[label]:label)+'（'+n+'）',label);option.disabled=n===0&&state.filters[k]!==label;
+     const option=new Option((k==='emojiPack'?packDisplay[label]:k==='species'?speciesDisplay[label]:label)+'（'+n+'）',label);option.disabled=n===0&&state.filters[k]!==label;
      select.add(option);
    }
    select.value=state.filters[k]??'';
@@ -183,7 +184,7 @@ function render(){
   if(suggestions.length)results.append(links);
   return;
  }
- if(state.type==='all'){for(const type of types)if(buckets[type].length)results.append(setSection(type,buckets[type],true))}
+ if(state.type==='all'){for(const type of types)results.append(setSection(type,buckets[type],true))}
  else results.append(setSection(state.type,buckets[state.type]));
 }
 function writeQuery(method){clearTimeout(timer);const q=input.value.trim();if(q!==state.q)update(state.type,q,1,method)}
@@ -262,7 +263,7 @@ for(const button of excel.querySelectorAll('button')){
 }
 readJSON('./catalog.json').then(async manifest=>{
  const [parts,live]=await Promise.all([Promise.all(manifest.parts.map(part=>readJSON('./'+part))),readLive()]);
- const rows=extend(parts.flat(),live.rows);
+ const rows=dedupeRows(extend(parts.flat(),live.rows));
  configureFacets(rows);
  const date=[manifest.date,live.updated].filter(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().at(-1);
  data={rows:rows.map(classify),date};
