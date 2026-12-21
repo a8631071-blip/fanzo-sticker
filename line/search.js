@@ -239,11 +239,14 @@ export function themeKeywords(row){
  found.add('LINE 主題');
  return [...found].slice(0,8);
 }
-// 貼圖與表情貼同標題且關鍵字完全相同者視為同一內容，只留貼圖一組；主題不去重。
+// 只去除完全相同的商品（同類型同ID）；貼圖與表情貼即使同標題也是不同商品，兩邊都要顯示並計數。
 export function dedupeRows(rows){
- const key=row=>row.contentKey??(row.zh+'\u0000'+[...(row.keywords??[])].sort().join('\u0000'));
- const stickerKeys=new Set(rows.filter(r=>r.type==='sticker').map(key));
- return rows.filter(row=>row.type!=='emoji'||!stickerKeys.has(key(row)));
+ const seen=new Set();
+ return rows.filter(row=>{
+  const key=row.type+':'+row.id;
+  if(seen.has(key))return false;
+  seen.add(key);return true;
+ });
 }
 export function configureFacets(rows){
  for(const row of rows){
