@@ -1,4 +1,4 @@
-import {matchRows, facets, classify, filterRows, tokens, parseQuery, specLabels, packOrder, packDisplay, configureFacets, speciesOrder, speciesDisplay, dedupeRows} from './search.js';
+import {matchRows, facets, classify, filterRows, tokens, parseQuery, specLabels, packOrder, packDisplay, configureFacets, speciesOrder, speciesDisplay, dedupeRows} from './search.js?v=20261221-dedupe612';
 
 const source='https://store.line.me/stickershop/author/5965541/zh-Hant';
 const labels={all:'全部',sticker:'貼圖',emoji:'表情貼',theme:'主題'};
