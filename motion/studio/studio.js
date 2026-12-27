@@ -12,7 +12,13 @@ function refresh(){
  for(const im of all('[data-run]')){
  const on=visible.has(im)&&(!dialog.open||dialog.contains(im))&&!document.hidden&&!stopped
  const next=on?im.dataset.run:im.dataset.still
- if(im.getAttribute('src')!==next) im.src=next
+ if(im.dataset.pending===next)continue
+ im.dataset.pending=next
+ if(im.getAttribute('src')===next)continue
+ const buffer=new Image()
+ buffer.onload=()=>{if(im.isConnected&&im.dataset.pending===next)im.src=next}
+ buffer.onerror=()=>{if(im.dataset.pending===next)delete im.dataset.pending}
+ buffer.src=next
  }
  all('[data-pause]').forEach(x=>x.textContent=buttons[+stopped])
 }
@@ -33,8 +39,8 @@ function playStaticPair(btn){
  reveal(btn.innerText.replace('↗',''),'<div class="split">'+btn.dataset.pair.split('|').map((s,k)=>'<figure><img src="still'+i+'.png" '+(k?'data-run="a'+i+'.png" data-still="posters/a'+i+'.png.webp"':'')+'><figcaption>'+s+'</figcaption></figure>').join('')+'</div><button data-pause class="tag"></button>')
 }
 function copy(b){
- const text=b.parentNode.querySelector('p').innerText
- function done(){b.textContent=L[20];setTimeout(()=>b.textContent=L[19],1500)}
+ const initial=b.textContent;const text=b.parentNode.querySelector('p').innerText
+ function done(){b.textContent=L[20];setTimeout(()=>b.textContent=initial,1500)}
  function backup(){const t=document.createElement('textarea');b.parentNode.append(t);t.value=text;t.select();if(document.execCommand('copy')){done();t.remove()}}
  if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,backup);else backup()
 }
@@ -52,7 +58,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.clear){group=6;page=1;$('#find').value='';render()}
 })
 function setHash(h){history.replaceState(null,'',location.pathname.startsWith('/')&&location.protocol==='file:'?location.href.split('#')[0]+h:location.pathname+h);syncLang()}
-function syncLang(){all('.lang').forEach(a=>a.href=a.href.split('#')[0]+location.hash)}
+function syncLang(){if(location.hash.startsWith('#r='))return;all('.lang').forEach(a=>a.href=a.href.split('#')[0]+location.hash)}
 dialog.addEventListener('close',()=>{unload(detail);detail.replaceChildren();if(opened>=0){opened=-1;setHash(previous)}refresh()})
 dialog.addEventListener('click',e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}})
 const safeKeys=new Set(['bounce','breath','scale','jelly','swayX','swayY','shake'])
@@ -89,11 +95,13 @@ function openFx(i,deep=false){
  if(region){if(safe)scopeLabels.push(L[64]);scopeLabels.push(L[65])}
  const note=region?(safe?L[66]:L[67]):L[68]
  opened=i
+ window.fanzoEvent?.('view_effect',+code16(i))
  const fn=x=>esc(x.replace('@',name+' ('+key+')'))
- reveal(L[70]+' '+code16(i)+'　'+name,`<div class="fxdetail"><div><div id="stage"><img src="fx/${num(i)}.png"></div><div class="filter">${['night','light','check'].map((bg,n)=>'<button class="tag" data-bg="'+bg+'">'+L[n+22]+'</button>').join('')}</div><div class="pager"><button data-fx="${(i+85)%86}">←</button><b>${L[63].replace('@',i+1)}</b><button data-fx="${(i+1)%86}">→</button></div></div><article><em>${L[category]} / ${key}</em><h3>${L[17]}</h3>${scopeLabels.join(' · ')}<div class="scope">${note}</div><h3>${L[34]}</h3>${fn(L[i>=77?36:35])} ${aux}<h3>${L[18]}</h3>${params.map(([a,b])=>'<div class="param"><b>'+esc(a)+'</b> '+esc(b)+'</div>').join('')||L[39]}<div class="prompt"><small>${L[42]}</small><p>${aux} ${fn(L[21])}</p><button data-copy>${L[19]}</button></div><a href="${document.querySelector('header nav a:nth-child(3)').getAttribute('href')}#quick-start">${L[51]} ↗</a></article></div>`)
- setHash('#'+key)
+ reveal(L[70]+' '+code16(i)+'　'+name,`<div class="fxdetail"><div><div id="stage"><img src="fx/${num(i)}.png"></div><div class="filter">${['night','light','check'].map((bg,n)=>'<button class="tag" data-bg="'+bg+'">'+L[n+22]+'</button>').join('')}</div><div class="pager"><button data-fx="${(i+85)%86}">←</button><b>${esc(name)}</b><button data-fx="${(i+1)%86}">→</button></div></div><article><div class="fanzo-votes" data-id="${code16(i)}"></div><em>${L[category]} / ${key}</em><h3>${L[17]}</h3>${scopeLabels.join(' · ')}<div class="scope">${note}</div><h3>${L[34]}</h3>${fn(L[i>=77?36:35])} ${aux}<h3>${L[18]}</h3>${params.map(([a,b])=>'<div class="param"><b>'+esc(a)+'</b> '+esc(b)+'</div>').join('')||L[39]}<div class="prompt"><small>${L[42]}</small><p>${aux} ${fn(L[21])}</p><button data-copy>${L[19]}</button></div><a href="${document.querySelector('header nav a:nth-child(3)').getAttribute('href')}#quick-start">${L[51]} ↗</a></article></div>`)
+ window.fanzoVotes?.();setHash('#'+key)
 }
 function jump(){
+ if(location.hash.startsWith('#r='))return
  syncLang();const key=location.hash.slice(1)
  if(tiles){
  let i=catalog.findIndex(v=>v[0]===key)
@@ -101,6 +109,9 @@ function jump(){
  if(key==='actions'){page=2;render();$('#library').scrollIntoView()}
  }
  const el=document.getElementById(key)
+ if(el?.tagName==='SECTION'){
+  el.scrollIntoView({block:'start',behavior:'instant'})
+ }
  if(el?.tagName==='DETAILS'){
   el.open=true
   const locate=()=>{if(location.hash.slice(1)===key&&el.open)el.scrollIntoView({block:'start',behavior:'instant'})}
@@ -111,3 +122,21 @@ function jump(){
 if(tiles){$('#find').oninput=()=>{page=1;render()};render()}
 window.addEventListener('hashchange',jump);document.addEventListener('visibilitychange',refresh);jump();observe()
 document.addEventListener('keydown',e=>{if(opened>=0&&['ArrowLeft','ArrowRight'].includes(e.key))openFx((opened+(e.key==='ArrowLeft'?85:1))%86)})
+
+for(const im of all('.case img[data-run]')){
+ im.tabIndex=0;im.role='button';im.setAttribute('aria-label',fanzoText.zoom+' · '+im.alt)
+ const zoomCase=()=>{
+  reveal(fanzoText.zoom,'<div class="fanzo-closeup"><div class="crop"><img alt=""></div><div class="pager"></div><p></p></div>')
+  const box=detail.querySelector('.crop'),bar=detail.querySelector('.pager')
+  const img=box.querySelector('img')
+  img.src=im.dataset.run;img.alt=im.alt
+  detail.querySelector('p').textContent=im.alt
+  ;[fanzoText.whole,...fanzoText.parts.split(',')].forEach((label,i)=>{
+   const btn=document.createElement('button')
+   btn.className='tag';btn.textContent=label
+   btn.onclick=()=>{box.dataset.crop=i;[...bar.children].forEach(b=>b.setAttribute('aria-pressed',b===btn))}
+   bar.append(btn);if(!i)btn.click()
+  })
+ }
+ im.onclick=zoomCase;im.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();zoomCase()}}
+}

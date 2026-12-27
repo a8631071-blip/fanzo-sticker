@@ -1,0 +1,97 @@
+[
+  {
+    "version": 1,
+    "action": "patch",
+    "targets": [
+      {
+        "id": 0,
+        "fx": {
+          "breath": {
+            "power": 45,
+            "speed": 1
+          },
+          "shine": {
+            "power": 45,
+            "speed": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "action": "patch",
+    "targets": [
+      {
+        "id": 0,
+        "fx": {
+          "bounce": {
+            "power": 45,
+            "speed": 1
+          },
+          "jelly": {
+            "power": 45,
+            "speed": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "action": "patch",
+    "targets": [
+      {
+        "id": 0,
+        "fx": {
+          "wag": {
+            "power": 45,
+            "speed": 1
+          },
+          "glow": {
+            "power": 45,
+            "speed": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "action": "patch",
+    "targets": [
+      {
+        "id": 0,
+        "fx": {
+          "swayY": {
+            "power": 45,
+            "speed": 1
+          },
+          "breath": {
+            "power": 45,
+            "speed": 1
+          }
+        }
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "action": "patch",
+    "targets": [
+      {
+        "id": 0,
+        "fx": {
+          "wag": {
+            "power": 45,
+            "speed": 1
+          },
+          "sparkle": {
+            "power": 45,
+            "speed": 1
+          }
+        }
+      }
+    ]
+  }
+]

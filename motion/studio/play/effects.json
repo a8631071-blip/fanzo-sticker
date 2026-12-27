@@ -1,0 +1,110 @@
+[
+  {
+    "key": "breath",
+    "labels": {
+      "zh-TW": "呼吸",
+      "en": "Breathe",
+      "ja": "呼吸",
+      "th": "หายใจ"
+    }
+  },
+  {
+    "key": "bounce",
+    "labels": {
+      "zh-TW": "彈跳",
+      "en": "Bounce",
+      "ja": "バウンド",
+      "th": "เด้ง"
+    }
+  },
+  {
+    "key": "jelly",
+    "labels": {
+      "zh-TW": "果凍",
+      "en": "Jelly",
+      "ja": "ぷるぷる",
+      "th": "เยลลี่"
+    }
+  },
+  {
+    "key": "swayX",
+    "labels": {
+      "zh-TW": "左右浮",
+      "en": "Drift X",
+      "ja": "左右移動",
+      "th": "ลอยซ้ายขวา"
+    }
+  },
+  {
+    "key": "swayY",
+    "labels": {
+      "zh-TW": "上下浮",
+      "en": "Drift Y",
+      "ja": "上下移動",
+      "th": "ลอยขึ้นลง"
+    }
+  },
+  {
+    "key": "spin",
+    "labels": {
+      "zh-TW": "旋轉",
+      "en": "Spin",
+      "ja": "回転",
+      "th": "หมุน"
+    }
+  },
+  {
+    "key": "heartbeat",
+    "labels": {
+      "zh-TW": "心跳",
+      "en": "Heartbeat",
+      "ja": "鼓動",
+      "th": "หัวใจเต้น"
+    }
+  },
+  {
+    "key": "wag",
+    "labels": {
+      "zh-TW": "搖擺",
+      "en": "Rock",
+      "ja": "揺れ",
+      "th": "โยก"
+    }
+  },
+  {
+    "key": "shine",
+    "labels": {
+      "zh-TW": "掃光",
+      "en": "Shine",
+      "ja": "光の走査",
+      "th": "แสงกวาด"
+    }
+  },
+  {
+    "key": "glow",
+    "labels": {
+      "zh-TW": "發光",
+      "en": "Glow",
+      "ja": "発光",
+      "th": "เรืองแสง"
+    }
+  },
+  {
+    "key": "flash",
+    "labels": {
+      "zh-TW": "柔閃",
+      "en": "Pulse",
+      "ja": "明滅",
+      "th": "แสงกะพริบ"
+    }
+  },
+  {
+    "key": "sparkle",
+    "labels": {
+      "zh-TW": "星芒",
+      "en": "Sparkles",
+      "ja": "きらめき",
+      "th": "ประกาย"
+    }
+  }
+]

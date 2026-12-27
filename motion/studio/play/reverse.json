@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "action": "patch",
+  "targets": [
+    {
+      "id": 1,
+      "fx": {
+        "spin": {
+          "dir": -1
+        }
+      }
+    }
+  ]
+}
