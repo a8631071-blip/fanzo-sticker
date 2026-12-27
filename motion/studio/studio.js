@@ -36,7 +36,16 @@ function reveal(title,html){
 }
 function playStaticPair(btn){
  const i=btn.dataset.num
- reveal(btn.innerText.replace('↗',''),'<div class="split">'+btn.dataset.pair.split('|').map((s,k)=>'<figure><img src="still'+i+'.png" '+(k?'data-run="a'+i+'.png" data-still="posters/a'+i+'.png.webp"':'')+'><figcaption>'+s+'</figcaption></figure>').join('')+'</div><button data-pause class="tag"></button>')
+ reveal(btn.innerText.replace('↗',''),'<div class="split">'+btn.dataset.pair.split('|').map((s,k)=>'<figure><img width="512" height="512" style="height:auto;object-fit:contain" src="still'+i+'.png" '+(k?'data-run="a'+i+'.png" data-still="posters/a'+i+'.png.webp"':'')+'><figcaption>'+s+'</figcaption></figure>').join('')+'</div><button data-pause class="tag"></button>')
+ const note=document.createElement('p')
+ note.textContent=window.fanzoText.loading;detail.prepend(note)
+ const pics=Array.from(detail.querySelectorAll('img'))
+ const wait=pic=>new Promise(resolve=>{
+  if(pic.complete&&pic.naturalWidth)return resolve()
+  pic.addEventListener('load',resolve,{once:true})
+  pic.addEventListener('error',()=>{pic.alt='⚠ '+pic.getAttribute('src');resolve()},{once:true})
+ })
+ Promise.all(pics.map(wait)).then(()=>note.remove())
 }
 function copy(b){
  const initial=b.textContent;const text=b.parentNode.querySelector('p').innerText

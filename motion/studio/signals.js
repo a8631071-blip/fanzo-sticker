@@ -12,7 +12,7 @@ function visitor(){
  if(!get('counted')){set('counted','1');if(get('counted'))ping('browsers')}
 }
 let lang,T,allowed=false,loaded=false,uid,box,notice
-const events='page_view view_effect effect_feedback video_start video_progress video_complete play_start image_ready effect_apply effect_combo region_add region_preview line_preview recipe_import recipe_copy ai_prompt_copy view_full_version feedback_open purchase_info store_click'.split(' ')
+const events='page_view view_effect effect_feedback video_start video_progress video_complete play_start image_ready effect_apply effect_combo region_add region_preview line_preview recipe_import recipe_copy ai_prompt_copy view_full_version feedback_open purchase_info store_click download_apng download_gif share_file design_save after_download'.split(' ')
 const get=k=>{try{return localStorage.getItem('fanzo.studio.'+k)}catch{}}
 const set=(k,v)=>{try{localStorage.setItem('fanzo.studio.'+k,v)}catch{}}
 const post=async(path,obj)=>{
@@ -48,9 +48,11 @@ const btn=(txt,fn)=>{let b=document.createElement('button');b.type='button';b.te
 function choice(){
  notice?.remove();notice=document.createElement('div');notice.className='fanzo-notice'
  const p=document.createElement('span');p.textContent=(local?T.local:hits?T.statNote:ga?'Google Analytics · ':T.offline)+' '+T.consent
- notice.append(p)
- for(const ok of [true,false])notice.append(btn(ok?T.yes:T.no,()=>{notice.remove();set('consent',ok?'yes':'no');consent(ok)}))
- document.body.append(notice)
+ const d=document.createElement('details'),q=document.createElement('summary')
+ q.textContent=T.shortAsk;p.textContent+=' '+(hits?T.privacyLong:'');d.append(q,p);notice.append(d)
+ for(const ok of [true,false])notice.append(btn(ok?T.yes:T.no,()=>{notice.remove();set('consent',ok?'yes':'no');consent(ok);init()}))
+ const top=document.querySelector('header')
+ if(top)top.after(notice);else document.body.prepend(notice)
 }
 function feedback(id=0,vote=''){
  emit('feedback_open',id)
@@ -109,8 +111,8 @@ function init(){
   const font=document.querySelector('a[href*="/fzpz-fonts/"]')
   if(font){font.textContent=en?'Original fonts ↗':'原創字型 ↗';font.href=font.href.split('?')[0]+'?lang='+(en?'en':'zh')}
  }
- end.replaceChildren(btn(T.feedback,()=>feedback()))
- if(local||ga||hits)end.append(btn(T.privacy,choice))
+ end.replaceChildren(btn(T.feedback+' / '+T.question,()=>feedback()))
+ if(local||ga||hits)end.append(btn(T.privacy+' · '+(get('consent')==='yes'?T.yes:get('consent')==='no'?T.no:T.pending),()=>{choice();notice.scrollIntoView({block:'center'})}))
  if(notice?.isConnected)choice()
 }
 init();document.addEventListener('fanzo:languagechange',init)

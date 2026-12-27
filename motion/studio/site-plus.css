@@ -42,3 +42,10 @@ html[lang=ja] .hero em{font-size:12px;letter-spacing:0}
 #detail .fanzo-closeup .crop[data-crop="1"] img{transform:scale(2.25);transform-origin:7% 44%}
 #detail .fanzo-closeup .crop[data-crop="2"] img{transform:scale(2.25);transform-origin:93% 58%}
 #detail .fanzo-closeup .crop[data-crop="3"] img{transform:scale(2.25);transform-origin:50% 56%}
+
+.fanzo-notice{position:static;transform:none;margin:12px auto;box-shadow:none;width:min(94%,1080px);padding:10px 14px;gap:8px}
+.fanzo-notice details{flex:1 1 310px;border:0;margin:0;padding:0}.fanzo-notice summary{font:inherit;cursor:pointer;color:#f1f8ff;margin:0}.fanzo-notice p{font:inherit;color:#d6e5fc}
+dialog.fanzo-box :is(input,textarea,select,option){background:#0c1930;color:#fcfdff;color-scheme:dark;border:1px solid #819aba;border-radius:7px;padding:9px}dialog.fanzo-box ::placeholder{color:#c0d0ea;opacity:1}
+.fanzo-box a[href*="github.com"]{font-size:13px;color:#bfceea}
+.sampleRow{margin:28px auto;max-width:1080px;background:#142744;padding:22px;border-radius:18px;color:white}.sampleRow .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.sampleRow a{color:#99f6df;border:1px solid #4b7182;border-radius:10px;padding:9px 13px;overflow-wrap:anywhere}
+.deep summary{cursor:pointer;color:#abf5e2}

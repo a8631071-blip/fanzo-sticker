@@ -22,10 +22,10 @@ function button(text,fn,on,cls=''){
 }
 function guard(){if(now().lock){toast(T.locked);return false}return true}
 function snapshot(){return fmt(ts)}
-function save(prev=snapshot()){if(history.at(-1)!==prev)history.push(prev);if(history.length>60)history.shift();future=[];resetDiff()}
+function save(prev=snapshot()){touch();if(history.at(-1)!==prev)history.push(prev);if(history.length>60)history.shift();future=[];resetDiff()}
 function resetDiff(){variants=[];candidate=null;$('diff').replaceChildren();dirty=true}
 function change(fn,force=false){if(!force&&!guard())return;save();fn();original=false;edit='';render()}
-function restore(a,b){if(!a.length)return;b.push(snapshot());ts=JSON.parse(a.pop());index=Math.min(index,ts.length-1);edit='';solo=null;original=false;resetDiff();render()}
+function restore(a,b){touch();if(!a.length)return;b.push(snapshot());ts=JSON.parse(a.pop());index=Math.min(index,ts.length-1);edit='';solo=null;original=false;resetDiff();render()}
 function select(i){index=i;solo=null;original=false;edit='';key=Object.keys(now().fx)[0];render()}
 function setBox(){
  const area=$('overlay');area.replaceChildren();area.className=edit?'draw':''
@@ -78,13 +78,13 @@ function render(){
  dirty=true
  $('run').textContent=paused?T.run:T.pause;press('original',original);$('undo').disabled=!history.length;$('redo').disabled=!future.length
  $('finish').hidden=!edit;$('targets').replaceChildren(...ts.map((t,i)=>button((t.lock?'▣ ':'')+(t.name||label(i))+' · '+Object.keys(t.fx).length,()=>select(i),index===i)))
- if(ts.length<4)$('targets').append(button('＋ '+T.add,()=>{edit=edit==='add'?'':'add';solo=null;original=false;render()},edit==='add'))
+ if(ts.length<4)$('targets').append(button('＋ '+T.add,()=>{edit=edit==='add'?'':'add';solo=null;original=false;render();if(edit&&mobile.matches)$('pad').scrollIntoView({block:'center'})},edit==='add'))
  const op=$('ops'),t=now();op.replaceChildren()
  const tip=document.querySelector('.tips')
  tip.textContent=edit==='add'?T.draw:index&&!Object.keys(t.fx).length?T.newPart:edit?T.draw:ts.length===1?(isCat?T.add:T.your):isCat&&ts.length===4&&ts.slice(1).every((a,i)=>a.name===T.parts.split(',')[i])?T.demoNote:T.countPart+' '+(ts.length-1)+'/3 · '+(index?T[t.mode]:T.choose)
  if(index){
   const inp=document.createElement('input');inp.placeholder=T.name;inp.setAttribute('aria-label',T.name);inp.value=t.name;inp.maxLength=24;inp.disabled=t.lock
-  inp.onchange=()=>{if(validName(inp.value)){save();t.name=inp.value.trim();$('targets').children[index].textContent=(t.name||label(index))+' · '+Object.keys(t.fx).length;$('undo').disabled=false;$('redo').disabled=true;}else{inp.value=t.name;toast(T.bad)}}
+  inp.onchange=()=>{if(validName(inp.value)){save();t.name=inp.value.trim();refreshUI();$('targets').children[index].textContent=(t.name||label(index))+' · '+Object.keys(t.fx).length;$('undo').disabled=false;$('redo').disabled=true;}else{inp.value=t.name;toast(T.bad)}}
   const s=document.createElement('select');s.setAttribute('aria-label',T.auto);for(const v of ['auto','soft','cut'])s.add(new Option(T[v],v));s.value=t.mode;s.disabled=t.lock;s.onchange=()=>change(()=>t.mode=s.value)
   op.append(button(T.edit,()=>{if(guard()){edit=edit==='edit'?'':'edit';render()}},edit==='edit'),Object.assign(document.createElement('label'),{textContent:T.name,htmlFor:inp.id='region-name'}),inp,s)
  }
@@ -96,14 +96,14 @@ function render(){
   for(let i=start;i<end;i++){
    const k=E[i],exists=!!t.fx[k]
    const b=button((exists?(t.fx[k].off?'Ⅱ ':'✓ '):'')+names[i],()=>{
-    if(!exists&&!guard())return
-    if(!exists){save();t.fx[k]=field(i);emit('effect_apply',i+1);if(Object.keys(t.fx).length>1)emit('effect_combo',Object.keys(t.fx).length)}
+    if((!exists||mode==='single')&&!guard())return
+    if(!exists||mode==='single'){save();if(mode==='single')t.fx={[k]:t.fx[k]||field(i)};else t.fx[k]=field(i);emit('effect_apply',i+1);if(Object.keys(t.fx).length>1)emit('effect_combo',Object.keys(t.fx).length)}
     key=k;edit='';original=false;render()
    },exists,exists&&key===k?'active':'')
    b.dataset.effect=k;grid.append(b)
   }
  }
- knobs();setBox()
+ knobs();setBox();refreshUI()
 }
 function knobs(){
  const k=$('knobs'),t=now();k.replaceChildren()
@@ -115,7 +115,7 @@ function knobs(){
   Object.assign(s,{type:'range',min,max,step,value:e[id],disabled:t.lock,id})
   let moving=false
   s.oninput=()=>{if(!moving){save();moving=true}e[id]=+s.value;v.value=e[id]+(id==='power'?'%':'×');dirty=true;$('undo').disabled=false}
-  s.onchange=()=>{if(+s.value!==e[id])s.oninput();moving=false};v.value=e[id]+(id==='power'?'%':'×');r.append(T[id],s,v);k.append(r)
+  s.onchange=()=>{if(+s.value!==e[id])s.oninput();moving=false;refreshUI()};v.value=e[id]+(id==='power'?'%':'×');r.append(T[id],s,v);k.append(r)
  }
  const row=document.createElement('div');row.className='tools'
  if(i>=8){const c=document.createElement('input');c.type='color';c.value=e.color;c.title=T.color;c.disabled=t.lock;c.onchange=()=>change(()=>e.color=c.value);row.append(c)}
@@ -138,9 +138,9 @@ $('zoom').onclick=()=>{
  requestAnimationFrame(()=>{p.scrollLeft=(p.scrollWidth-p.clientWidth)/2;p.scrollTop=(p.scrollHeight-p.clientHeight)/2})
 }
 $('bg').onclick=()=>{$('pad').className=['','dark','white'][bg=(bg+1)%3]}
-$('size').onchange=()=>{engine.resize($('size').selectedIndex);if($('size').selectedIndex)emit('line_preview',$('size').selectedIndex);render()}
+$('size').onchange=()=>{touch();engine.resize($('size').selectedIndex);if($('size').selectedIndex)emit('line_preview',$('size').selectedIndex);render()}
 function load(img,isDemo){
- isCat=isDemo;previous.load(img);engine.load(img);checkView.load(img);engine.resize($('size').selectedIndex);ts=isDemo?demo():[target(null,makeFx([0]))]
+ isCat=isDemo;previous.load(img);remember(img,isDemo);engine.load(img);checkView.load(img);engine.resize($('size').selectedIndex);ts=isDemo?demo():[target(null,makeFx([0]))]
  ready=true;index=0;key='breath';solo=null;original=false;edit='';history=[];future=[];clock=0;resetDiff();render();emit(isDemo?'play_start':'image_ready')
 }
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#r=')){$('paste').value=location.hash;check()}})
@@ -148,7 +148,7 @@ $('againPro').onclick=()=>{const a=document.querySelector('#compare img');a.src=
 const cat=new Image()
 cat.onload=()=>{lite.load(cat);lite.resize(0);if(!seq){load(cat,true);if(location.hash.startsWith('#r=')){ $('paste').value=location.hash;check();$('recipe').scrollIntoView() }}}
 cat.src=window.FanzoCat
-$('demo').onclick=()=>{seq++;if(cat.naturalWidth)load(cat,true)}
+$('demo').onclick=()=>{if(touched&&!confirm(T.confirmReset))return;seq++;if(cat.naturalWidth)load(cat,true)}
 $('pick').onclick=()=>$('file').click()
 $('file').onchange=async()=>{
  const f=$('file').files[0];$('file').value='';if(!f)return
@@ -156,21 +156,22 @@ $('file').onchange=async()=>{
  const u=URL.createObjectURL(f),im=new Image(),ticket=++seq
  try{im.src=u;await im.decode();if(ticket!==seq)return
   if(!im.width||Math.max(im.width,im.height)>8192)throw Error()
-  load(im,false)
+  if(!touched||confirm(T.confirmReset))load(im,false)
  }catch{toast(T.invalid)}finally{URL.revokeObjectURL(u)}
 }
 function animate(t){
  requestAnimationFrame(animate)
- if(!ready||document.hidden||t-last<33||(!dirty&&paused))return
+ if(encoding||!ready||document.hidden||t-last<33||(!dirty&&paused))return
  if(!paused)clock+=Math.min(.1,(t-last)/1000)
  last=t;dirty=false
  const {parts,clip}=engine.frame(ts,clock,solo,original||!!edit)
+ if(!original&&!edit)FanzoExport.watermark($('output'))
  if(trial.isConnected){for(const [v,state] of [[previous,ts],[checkView,candidate]]){v.resize($('size').selectedIndex);v.frame(state,clock,null,false)}}
  if(clip)limit=t+800
  const notes=[]
  for(const [i,p] of parts.entries())if(p){
   if(!p.ink)notes.push(label(i)+' · '+T.empty)
-  if(p.cut&&p.detach)notes.push(T.cutWarn)
+  if(p.cut&&ts[i].fx.spin&&!ts[i].fx.spin.off)notes.push(T.spinTip);if(p.cut&&p.detach)notes.push(T.cutWarn)
   for(const q of parts.slice(1,i))if(q.x<p.x+p.a&&p.x<q.x+q.a&&q.y<p.y+p.b&&p.y<q.y+q.b)notes.push(T.overlap)
  }
  if(t<limit&&!edit&&!original)notes.push(T.clip)
@@ -191,7 +192,7 @@ function assert(test,reason=T.bad){if(!test)throw new Error(context+' · '+reaso
 const expected=a=>T.need+' '+a
 function keys(o,fields){assert(o&&typeof o==='object'&&!Array.isArray(o),expected('{ … }'));for(const k of Object.keys(o))assert(fields.includes(k),T.unknown+' '+k.slice(0,42))}
 function parse(data,n){
- const variant=T.after+' '+(n+1);context=variant
+ const variant=T.after+' '+((n||0)+1);context=variant
  keys(data,['version','action','targets'])
  const patch=data.action==='patch'
  assert(data.version===1,expected('version = 1'));assert(patch||data.action==='replace',expected('action = patch / replace'));assert(Array.isArray(data.targets)&&data.targets.length>0&&data.targets.length<=4,expected('targets [1–4]'))
@@ -243,8 +244,10 @@ function review(i){
   if(fmt(ts[j])===fmt(after[j]))continue
   const line=document.createElement('div');line.dataset.i=j;line.className='delta'
   const title=document.createElement('strong');title.textContent=label(j);line.append(title)
+  const summary=document.createElement('p');summary.textContent=changes(ts[j],after[j]);line.append(summary)
+  const more=document.createElement('details'),head=document.createElement('summary');head.textContent=T.details;more.append(head);line.append(more)
   for(const [prefix,v] of [['− ',ts[j]],['+ ',after[j]]]){
-   const row=document.createElement('div');row.textContent=prefix+description(v);line.append(row)
+   const row=document.createElement('div');row.textContent=prefix+description(v);more.append(row)
   }
   wrap.append(line)
  }
@@ -275,5 +278,157 @@ async function copy(text,action='recipe_copy'){
 $('copy').onclick=()=>copy(fmt(recipe()))
 $('share').onclick=()=>copy((location.protocol==='file:'?'':location.href.split(/[?#]/)[0])+'#r='+btoa(fmt(recipe(true))).replaceAll('+','-').replaceAll('/','_'))
 $('formal').onclick=()=>copy(T.fullAsk+'\n'+$('size').selectedOptions[0].text+'\n'+fmt(recipe()),'ai_prompt_copy')
-$('ask').onclick=()=>copy(T.aiAsk+'\nFanzo Web v1. Return 1–5 objects as a JSON array. {version:1,action:"patch",targets:[{id:0,fx:{breath:{power:30}}}]} (use quoted keys). id 0 whole, 1..3 existing boxes. patch merges fx only, null removes an effect. replace needs all targets in ID order, normalized [x,y,w,h] rect for regions. Optional mode auto/soft/cut, mute boolean. No new keys. Effects: '+E.join(', ')+'. Each effect takes optional power integer 0..100, speed 0.25..3 step 0.25, dir 1 or -1, color #RRGGBB, off boolean. Keep locked IDs unchanged: '+fmt(ts.flatMap((t,i)=>t.lock?[i]:[]))+'. Current: '+fmt(recipe()),'ai_prompt_copy')
+const promptText=()=>T.aiAsk+'\nFanzo Web v1. Return 1–5 objects as a JSON array. {version:1,action:"patch",targets:[{id:0,fx:{breath:{power:30}}}]} (use quoted keys). id 0 whole, 1..3 existing boxes. patch merges fx only, null removes an effect. replace needs all targets in ID order, normalized [x,y,w,h] rect for regions. Optional mode auto/soft/cut, mute boolean. No new keys. Effects: '+E.join(', ')+'. Each effect takes optional power integer 0..100, speed 0.25..3 step 0.25, dir 1 or -1, color #RRGGBB, off boolean. Keep locked IDs unchanged: '+fmt(ts.flatMap((t,i)=>t.lock?[i]:[]))+'. Current: '+fmt(recipe())
+$('ask').onclick=()=>copy(promptText(),'ai_prompt_copy')
+
+// Only this tab holds the working image. Its browser-sized copy never enters a share URL.
+$('screen').addEventListener('pointerdown',()=>{if(!edit&&ready&&ts.length<4)toast('＋ '+T.add+' · '+T.draw)})
+const draftKey='fanzo.play.v1'
+let source=null,uri='',touched=false,restoring=false,unsaved=false,compact=0,mode='stack',savedKey='',file=null,encoding=false,started=false,prevSmall=false
+const mobile=matchMedia('(max-width:850px)')
+function persist(){
+ if(!source||restoring||drag)return
+ if(!touched)return
+ const meta=JSON.stringify({list:ts,index,key,size:$('size').selectedIndex,mode,isCat,format:$('format').value,bg:$('paper').value})
+ if(savedKey===meta)return
+ $('result').hidden=true;if(!encoding)$('progress').textContent=''
+ file=null
+ try{
+  sessionStorage.setItem(draftKey+'.data',meta)
+  if(sessionStorage.getItem(draftKey+'.img')!==uri)sessionStorage.setItem(draftKey+'.img',uri)
+  savedKey=meta;unsaved=false;$('storage').textContent=T.session
+ }catch{try{sessionStorage.removeItem(draftKey+'.data')}catch{}unsaved=true;$('storage').textContent=T.noStore}
+}
+function touch(){touched=true}
+function erase(){
+ try{sessionStorage.removeItem(draftKey+'.data');sessionStorage.removeItem(draftKey+'.img')}catch{}
+ savedKey='';touched=false;unsaved=false;file=null
+}
+function remember(img,demo){
+ source=img;file=null;started=false;$('result').hidden=true;$('progress').textContent='';savedKey=''
+ if(restoring)return
+ erase()
+ if(!demo){
+  const a=document.createElement('canvas'),r=Math.min(1,768/Math.max(img.width,img.height))
+  a.width=Math.max(1,Math.round(img.width*r));a.height=Math.max(1,Math.round(img.height*r))
+  a.getContext('2d').drawImage(img,0,0,a.width,a.height);uri=a.toDataURL();touch()
+ }else uri='cat'
+}
+function retrieve(){
+ try{
+  const state=JSON.parse(sessionStorage.getItem(draftKey+'.data')),raw=sessionStorage.getItem(draftKey+'.img')
+  if(!state||!raw||(!raw.startsWith('data:image/png;base64,')&&raw!=='cat'))return
+  const im=new Image(),ticket=++seq
+  im.onload=()=>{
+   if(ticket!==seq)return
+   try{
+    restoring=true
+    const checked=parse({version:1,action:'replace',targets:state.list.map(({fx,mute,rect,name,mode},id)=>id?{id,rect,fx,mute,name,mode}:{id,fx,mute})})
+    checked.forEach((x,i)=>x.lock=!!state.list[i].lock)
+    $('size').selectedIndex=state.size
+    load(im,state.isCat);ts=checked;uri=raw;index=Math.min(state.index,ts.length-1);key=state.key
+    mode=state.mode;$('format').value=state.format;$('paper').value=state.bg;styleFormat()
+    touched=true;restoring=false;render();toast(T.recover)
+    if(location.hash.startsWith('#r=')){$('paste').value=location.hash;check()}
+   }catch{restoring=false;erase();load(cat,true);toast(T.bad)}
+  }
+  im.onerror=()=>{erase();$('demo').click()}
+  im.src=raw==='cat'?window.FanzoCat:raw
+ }catch{}
+}
+window.addEventListener('pagehide',persist)
+window.addEventListener('beforeunload',e=>{persist();if(unsaved||encoding){e.preventDefault();e.returnValue=true}})
+$('forget').onclick=()=>{if(confirm(T.confirmReset)){++seq;erase();$('paste').value='';$('brief').value='';$('result').hidden=true;if(location.protocol!=='file:')window.history.replaceState(null,'',location.pathname);load(cat,true)}}
+function layout(){
+ const v=document.querySelector('.viewer'),mini=mobile.matches&&!edit&&zoom===1
+ const small=mini&&(compact===1||(!compact&&document.querySelector('.worktop').getBoundingClientRect().top< -45))
+ v.classList.toggle('tiny',small);v.classList.toggle('fold',mini&&compact===2)
+ v.classList.toggle('editing',!!edit)
+ if(small!==prevSmall){prevSmall=small}
+ $('fold').textContent=compact===2?'▾ '+T.expand:small?'− '+T.collapse:'▴ '+T.mini
+}
+$('fold').onclick=()=>{compact=compact===2?3:document.querySelector('.viewer').classList.contains('tiny')?2:1;layout()}
+window.addEventListener('scroll',layout,{passive:true});window.addEventListener('resize',layout)
+function refreshUI(){
+ $('current').textContent=T.focusPart+' · '+label(index)+(now().name?' / '+now().name:'')
+ for(const k of ['single','stack'])press(k,mode===k)
+ layout();persist()
+ if($('promptPanel').open)$('brief').value=promptText()
+}
+for(const k of ['single','stack'])$(k).onclick=()=>{mode=k;touch();refreshUI()}
+function changes(a,b){
+ if(!a||!b)return description(b||a)
+ let lines=[]
+ const delta=(title,x,y)=>{if(x!==y)lines.push(title+' '+x+' → '+y)}
+ delta(T.name,a.name,b.name);delta(T.auto,T[a.mode],T[b.mode]);delta(T.mute,+a.mute,+b.mute)
+ if(fmt(a.rect)!==fmt(b.rect))lines.push(T.edit)
+ for(const k of E){
+  const x=a.fx[k],y=b.fx[k],n=names[E.indexOf(k)]
+  if(!x&&!y)continue
+  if(!x||!y){lines.push((y?'+ ':'− ')+n+' '+(y||x).power+'%');continue}
+  for(const [v,l,s] of [['power',T.power,'%'],['speed',T.speed,'×'],['dir',T.reverse,''],['off',T.mute,''],['color',T.color,'']])delta(n+' · '+l,x[v]+s,y[v]+s)
+ }
+ return lines.join('\n')||T.unchanged
+}
+function download(blob,name){
+ const a=document.createElement('a'),url=URL.createObjectURL(blob)
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+function saveText(text,name){download(new Blob([text],{type:'text/plain;charset=utf-8'}),name)}
+function settings(){
+ return ['Fanzo Motion Studio 1.2',T.fullAsk,T.handoff,$('size').selectedOptions[0].text,...ts.map((t,i)=>label(i)+' '+description(t)+(t.lock?' · '+T.lock:'')),'Web v1 · rect = [x,y,w,h] / original image (0–1)','glow ≈ pulse · flash ≈ blink · sparkle ≈ sparkle',fmt(recipe())].join('\n\n')
+}
+$('saveJson').onclick=()=>{saveText(JSON.stringify(recipe(),null,2),'Fanzo-web.json');emit('design_save')}
+$('saveSheet').onclick=()=>saveText(settings(),'Fanzo-Studio.txt')
+$('promptPanel').ontoggle=()=>$('brief').value=promptText()
+$('brief').onclick=()=>$('brief').select()
+$('saveAsk').onclick=()=>saveText(promptText(),'Fanzo-AI.txt')
+$('loadJson').onclick=()=>$('recipeFile').click()
+$('recipeFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return
+ if(f.size>128000)return toast(T.bad)
+ $('paste').value=await f.text();check()
+}
+function styleFormat(){touch();$('paper').hidden=$('format').value!=='custom';file=null;persist()}
+$('format').onchange=styleFormat;$('paper').onchange=styleFormat
+const previewCanvas=document.createElement('canvas')
+previewCanvas.getContext('2d',{willReadFrequently:true})
+const outputEngine=FanzoPreview(previewCanvas)
+function signature(){return JSON.stringify([seq,ts,$('size').selectedIndex,$('format').value,$('paper').value])}
+async function deliver(share){
+ if(encoding||!ready)return
+ const sig=signature(),format=$('format').value,isGif=format!=='apng',color=format==='dark'?'#14213d':format==='white'?'#ffffff':$('paper').value
+ const status=$('progress')
+ if(!file||file.signature!==sig){
+  $('result').hidden=true
+  const effects=ts.flatMap(t=>t.mute?[]:Object.values(t.fx).filter(e=>!e.off&&e.power))
+  if(!effects.length)return toast(T.emptyFx)
+  const count=[20,40,80].find(n=>effects.every(e=>Number.isInteger(e.speed*n/20)))
+  const state=clone(ts)
+  encoding=true;$('download').disabled=$('sendFile').disabled=true
+  try{
+   outputEngine.load(source);outputEngine.resize($('size').selectedIndex)
+   const blob=await FanzoExport.encode(previewCanvas,t=>outputEngine.frame(state,t,null,false),format,color,count,(i,n)=>status.textContent=i+' / '+n)
+   if(sig!==signature()){status.textContent=T.again;return}
+   file={signature:sig,blob,name:'Fanzo-Motion.'+(isGif?'gif':'png')}
+   status.textContent=previewCanvas.width+'×'+previewCanvas.height+' · '+count+' f · '+Math.ceil(blob.size/1024)+' KiB'
+  }catch(e){status.textContent=e.message==='empty'?T.emptyFx:T.failSave;return}
+  finally{encoding=false;$('download').disabled=$('sendFile').disabled=false}
+ }
+ const current=file
+ $('result').hidden=false
+ if(share){
+  const payload={files:[new File([current.blob],current.name,{type:current.blob.type})]}
+  if(navigator.canShare?.(payload)){
+   if(navigator.userActivation&&!navigator.userActivation.isActive)return toast(T.shareAgain)
+   try{await navigator.share(payload);emit('share_file');return}catch(e){if(e.name==='AbortError')return}
+  }
+  toast(T.fallback)
+ }
+ download(current.blob,current.name);emit(isGif?'download_gif':'download_apng');started=true
+}
+$('download').onclick=()=>deliver(false);$('sendFile').onclick=()=>deliver(true)
+$('result').querySelector('a').onclick=()=>{if(started)emit('after_download')}
+retrieve()
+
 })()

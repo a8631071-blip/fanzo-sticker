@@ -73,3 +73,12 @@
 .delta div:first-of-type{color:#bfcae1}.delta div:last-child{color:#81ebd9}
 #diff [role=alert]{color:#ffc1a7}
 @media(max-width:850px){.panel details:not([open]){margin-bottom:10px}.tips{display:block;font-size:13px}#choices button{min-height:42px}}
+
+.savebar{padding-bottom:15px}.savebar small{flex:1 1 220px}.stickyTitle{justify-content:space-between}.stickyTitle strong{font-size:14px;overflow-wrap:anywhere;color:#9bf4df}#fold{display:none}
+#take{border-top:1px solid var(--rule);scroll-margin-top:18px}#take button,#take select{max-width:100%;font:inherit;border-radius:10px;background:#1a3150;border:1px solid #476389;color:white;padding:10px 14px;cursor:pointer}#take #download{background:#8bfada;color:#122136;font-weight:bold}#take button:disabled{opacity:.6}#take .tools{margin:14px 0}#design,#result{margin-top:22px;padding:20px;border-radius:16px;background:#172641}#design p,#result p{margin-block:10px;overflow-wrap:anywhere}#result a{white-space:normal}#progress{color:#9bf4df}#diff .delta p{white-space:pre-line}#brief{min-height:180px}
+@media(max-width:850px){
+#fold{display:inline-block;flex-shrink:0}.stickyTitle strong{flex:1}.viewer.tiny #pad{height:min(19svh,155px)}.viewer.tiny #screen{max-width:min(19svh,155px)}
+.viewer.tiny>:not(#pad,.stickyTitle,:first-child),.viewer.fold>:not(.stickyTitle){display:none!important}
+.viewer.editing #fold{display:none}.panel :is(button,input,summary,select){scroll-margin-top:calc(25svh + 80px)}
+.viewer.editing{position:relative}.worktop:has(.viewer.fold) .panel *{scroll-margin-top:70px}
+}
