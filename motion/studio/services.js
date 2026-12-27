@@ -1,2 +1,2 @@
-// Public counters only. No credentials, uploaded content or recipe data.
-window.FanzoServices=Object.freeze({hits:"a8631071-blip.github.io/fanzo-sticker/studio12",issues:"https://github.com/a8631071-blip/fanzo-sticker/issues/new",forms:{},ga4:""});
+// Public website ID only. Never add account credentials.
+window.FanzoServices=Object.freeze({umami:"ff7177d1-4031-483e-b494-c629be5cb169",issues:"https://github.com/a8631071-blip/fanzo-sticker/issues/new",forms:{}});

@@ -3,15 +3,9 @@
 const end=document.querySelector('.fanzo-end');if(!end)return
 const area=end.dataset.area,settings=window.FanzoServices, local=['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='18786'
 const prod=location.protocol==='https:'&&location.hostname==='a8631071-blip.github.io'
-const ga=prod&&/^G-[A-Z0-9]+$/.test(settings.ga4),langs=window.FanzoWords
-const hits=prod&&settings.hits&&!ga
-const ping=key=>fetch('https://hits.sh/'+settings.hits+'/'+key+'.svg',{mode:'no-cors',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{})
-function visitor(){
- const day=new Date(Date.now()+28800000).toISOString().slice(0,10)
- if(get('countDay')!==day){set('countDay',day);if(get('countDay')===day)ping('daily')}
- if(!get('counted')){set('counted','1');if(get('counted'))ping('browsers')}
-}
-let lang,T,allowed=false,loaded=false,uid,box,notice
+const langs=window.FanzoWords
+const cloud=prod&&['home','guide','features','examples','play'].includes(area)&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(settings.umami)
+let lang,T,allowed=false,uid,box,notice
 const events='page_view view_effect effect_feedback video_start video_progress video_complete play_start image_ready effect_apply effect_combo region_add region_preview line_preview recipe_import recipe_copy ai_prompt_copy view_full_version feedback_open purchase_info store_click download_apng download_gif share_file design_save after_download'.split(' ')
 const get=k=>{try{return localStorage.getItem('fanzo.studio.'+k)}catch{}}
 const set=(k,v)=>{try{localStorage.setItem('fanzo.studio.'+k,v)}catch{}}
@@ -19,38 +13,61 @@ const post=async(path,obj)=>{
  const res=await fetch('/__fanzo/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj),referrerPolicy:'no-referrer',keepalive:true})
  return res.ok
 }
-function tag(){window.dataLayer.push(arguments)}
-function emit(name,v=0){
- if(!allowed||!events.includes(name)||!Number.isInteger(v)||v<0||v>999)return
- const meta={area,lang,choice:v}
- if(hits){
-  if(name==='page_view'){visitor();ping('views');ping('page-'+area);ping('lang-'+lang)}
-  else{ping(name);if(['view_effect','effect_feedback','effect_apply','video_progress'].includes(name))ping(name+'-'+v)}
+// Only report the five product sections. Never pass a raw URL, fragment, title or user input.
+const sessionBlocked=()=>navigator.globalPrivacyControl===true||['1','yes'].includes(navigator.doNotTrack)
+let script,trial=false,viewed=false
+const pending=[]
+function flush(){
+ if(!allowed||sessionBlocked()){pending.length=0;return}
+ if(!window.umami)return
+ while(pending.length){
+  const name=pending.shift()
+  window.umami.track({website:settings.umami,hostname:location.hostname,url:'/fanzo-sticker/motion/studio/'+area,title:area,...(name?{name}:{})})
  }
- if(local)post('event',{...meta,name,uid}).catch(()=>{})
- if(ga)tag('event',name,{...meta,send_to:settings.ga4,page_location:location.origin+location.pathname,page_referrer:'',page_title:area})
+}
+function track(name){
+ if(!cloud||!allowed||sessionBlocked())return
+ if(pending.length<40)pending.push(name)
+ if(!script){
+  script=document.createElement('script')
+  script.src='https://cloud.umami.is/script.js'
+  script.async=true;script.crossOrigin='anonymous';script.referrerPolicy='no-referrer'
+  Object.assign(script.dataset,{websiteId:settings.umami,autoTrack:'false',excludeSearch:'true',excludeHash:'true',doNotTrack:'true',fetchCredentials:'omit',performance:'false',errors:'false'})
+  script.onload=flush
+  script.onerror=()=>{pending.length=0;script.remove();script=null}
+  document.head.append(script)
+ }
+ flush()
+}
+function emit(name,v=0){
+ if(!allowed)return
+ if(local&&events.includes(name)&&Number.isInteger(v)&&v>=0&&v<=999)post('event',{area,lang,choice:v,name,uid}).catch(()=>{})
+ if(!cloud||area!=='play')return
+ if(name==='download_apng'||name==='download_gif')track('download')
+ else if(!trial&&['image_ready','effect_apply','effect_combo','region_add','recipe_import','adjust'].includes(name)){
+  trial=true;track('trial')
+ }
 }
 window.fanzoEvent=emit
 function consent(ok){
- allowed=ok&&(ga||local||hits)
- if(ga)window['ga-disable-'+settings.ga4]=!ok
- if(!allowed){set('visitor','');set('countDay','');set('counted','');return}
- if(local){uid=get('visitor')||crypto.randomUUID();set('visitor',uid)}
- if(ga&&!loaded){
-  window.dataLayer=window.dataLayer||[]
-  tag('js',new Date())
-  tag('config',settings.ga4,{send_page_view:false,page_location:location.origin+location.pathname,page_referrer:'',page_title:area,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_path:'/fanzo-sticker/',cookie_prefix:'fmstudio'})
-  const s=document.createElement('script');s.async=true;s.referrerPolicy='no-referrer';s.src='https://www.googletagmanager.com/gtag/js?id='+settings.ga4;document.head.append(s);loaded=true
- }
- emit('page_view')
+ allowed=ok&&(local||cloud&&!sessionBlocked())
+ if(!allowed){pending.length=0;return}
+ if(local){uid=get('visitor')||crypto.randomUUID();set('visitor',uid);emit('page_view')}
+ if(cloud&&!viewed){viewed=true;track('')}
 }
 const btn=(txt,fn)=>{let b=document.createElement('button');b.type='button';b.textContent=txt;b.onclick=fn;return b}
 function choice(){
  notice?.remove();notice=document.createElement('div');notice.className='fanzo-notice'
- const p=document.createElement('span');p.textContent=(local?T.local:hits?T.statNote:ga?'Google Analytics · ':T.offline)+' '+T.consent
- const d=document.createElement('details'),q=document.createElement('summary')
- q.textContent=T.shortAsk;p.textContent+=' '+(hits?T.privacyLong:'');d.append(q,p);notice.append(d)
- for(const ok of [true,false])notice.append(btn(ok?T.yes:T.no,()=>{notice.remove();set('consent',ok?'yes':'no');consent(ok);init()}))
+ const p=document.createElement('span')
+ p.textContent=local?T.local+' '+T.consent:T.statNote+' '+T.privacyLong
+ notice.append(p)
+ for(const ok of [true,false]){
+  const button=btn(ok?T.yes:T.no,()=>{
+   notice.remove();set('consent',ok?'yes':'no');consent(ok);init()
+  })
+  if(ok&&!local&&sessionBlocked())button.disabled=true
+  notice.append(button)
+ }
  const top=document.querySelector('header')
  if(top)top.after(notice);else document.body.prepend(notice)
 }
@@ -99,7 +116,7 @@ window.fanzoVotes=()=>{
  const panel=document.querySelector('.fanzo-votes');if(!panel)return
  const id=+panel.dataset.id
  T.vote.split(',').forEach((s,i)=>panel.append(btn(s,()=>{
-  if(i===2||!allowed)return feedback(id,s)
+  if(!local||i===2||!allowed)return feedback(id,s)
   emit('effect_feedback',id*10+i);panel.replaceChildren('✓ '+s)
  })))
 }
@@ -112,11 +129,18 @@ function init(){
   if(font){font.textContent=en?'Original fonts ↗':'原創字型 ↗';font.href=font.href.split('?')[0]+'?lang='+(en?'en':'zh')}
  }
  end.replaceChildren(btn(T.feedback+' / '+T.question,()=>feedback()))
- if(local||ga||hits)end.append(btn(T.privacy+' · '+(get('consent')==='yes'?T.yes:get('consent')==='no'?T.no:T.pending),()=>{choice();notice.scrollIntoView({block:'center'})}))
+ if(local||cloud)end.append(btn(T.privacy+' · '+(allowed?T.yes:local&&!get('consent')?T.pending:T.no),()=>{choice();notice.scrollIntoView({block:'center'})}))
  if(notice?.isConnected)choice()
 }
-init();document.addEventListener('fanzo:languagechange',init)
-if(local||ga||hits){if(get('consent')==='yes')consent(true);else if(!get('consent'))choice()}
+function sync(){
+ if(cloud)consent(get('consent')!=='no')
+ init()
+}
+sync()
+document.addEventListener('fanzo:languagechange',init)
+window.addEventListener('storage',e=>{if(e.key==='fanzo.studio.consent')sync()})
+window.addEventListener('pageshow',e=>{if(e.persisted)sync()})
+if(local){if(get('consent')==='yes'){consent(true);init()}else if(!get('consent'))choice()}
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');if(!a)return
  if(a.hash==='#buy')emit(area==='play'?'view_full_version':'purchase_info')

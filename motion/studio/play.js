@@ -24,7 +24,7 @@ function guard(){if(now().lock){toast(T.locked);return false}return true}
 function snapshot(){return fmt(ts)}
 function save(prev=snapshot()){touch();if(history.at(-1)!==prev)history.push(prev);if(history.length>60)history.shift();future=[];resetDiff()}
 function resetDiff(){variants=[];candidate=null;$('diff').replaceChildren();dirty=true}
-function change(fn,force=false){if(!force&&!guard())return;save();fn();original=false;edit='';render()}
+function change(fn,force=false){if(!force&&!guard())return;const prev=snapshot();save(prev);fn();if(snapshot()!==prev)emit('adjust');original=false;edit='';render()}
 function restore(a,b){touch();if(!a.length)return;b.push(snapshot());ts=JSON.parse(a.pop());index=Math.min(index,ts.length-1);edit='';solo=null;original=false;resetDiff();render()}
 function select(i){index=i;solo=null;original=false;edit='';key=Object.keys(now().fx)[0];render()}
 function setBox(){
@@ -69,7 +69,7 @@ $('overlay').onpointermove=e=>{
 $('overlay').onpointerup=()=>{
  if(!drag)return
  if(drag.newBox){ts.push(target(drag.newBox));index=ts.length-1;key=null;edit='edit';emit('region_add',index)}
- if(snapshot()!==drag.prev)save(drag.prev)
+ if(snapshot()!==drag.prev){save(drag.prev);emit('adjust')}
  drag=null;render()
 }
 $('overlay').onpointercancel=()=>{if(drag)ts=JSON.parse(drag.prev);drag=null;render()}
@@ -114,7 +114,7 @@ function knobs(){
   const r=document.createElement('label'),s=document.createElement('input'),v=document.createElement('output');r.className='sl'
   Object.assign(s,{type:'range',min,max,step,value:e[id],disabled:t.lock,id})
   let moving=false
-  s.oninput=()=>{if(!moving){save();moving=true}e[id]=+s.value;v.value=e[id]+(id==='power'?'%':'×');dirty=true;$('undo').disabled=false}
+  s.oninput=()=>{if(!moving){save();moving=true}if(e[id]!==+s.value)emit('adjust');e[id]=+s.value;v.value=e[id]+(id==='power'?'%':'×');dirty=true;$('undo').disabled=false}
   s.onchange=()=>{if(+s.value!==e[id])s.oninput();moving=false;refreshUI()};v.value=e[id]+(id==='power'?'%':'×');r.append(T[id],s,v);k.append(r)
  }
  const row=document.createElement('div');row.className='tools'
@@ -141,7 +141,7 @@ $('bg').onclick=()=>{$('pad').className=['','dark','white'][bg=(bg+1)%3]}
 $('size').onchange=()=>{touch();engine.resize($('size').selectedIndex);if($('size').selectedIndex)emit('line_preview',$('size').selectedIndex);render()}
 function load(img,isDemo){
  isCat=isDemo;previous.load(img);remember(img,isDemo);engine.load(img);checkView.load(img);engine.resize($('size').selectedIndex);ts=isDemo?demo():[target(null,makeFx([0]))]
- ready=true;index=0;key='breath';solo=null;original=false;edit='';history=[];future=[];clock=0;resetDiff();render();emit(isDemo?'play_start':'image_ready')
+ ready=true;index=0;key='breath';solo=null;original=false;edit='';history=[];future=[];clock=0;resetDiff();render();if(!restoring)emit(isDemo?'play_start':'image_ready')
 }
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#r=')){$('paste').value=location.hash;check()}})
 $('againPro').onclick=()=>{const a=document.querySelector('#compare img');a.src='studio-cat.png?repeat='+Date.now()}
