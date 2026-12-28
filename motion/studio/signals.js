@@ -121,7 +121,7 @@ document.addEventListener('fanzo:languagechange',init)
 window.addEventListener('pageshow',e=>{if(e.persisted){startStats();init()}})
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');if(!a)return
- if(area==='showcase'&&a.hasAttribute('download')&&/^\d{3}$/.test(a.dataset.art)&&['png','apng'].includes(a.dataset.kind))track('download',{source:'showcase',format:a.dataset.kind,artwork:a.dataset.art})
+ if(area==='showcase'&&a.hasAttribute('download')&&/^\d{3}$/.test(a.dataset.art)&&['still','animated'].includes(a.dataset.kind))track('download',{source:'showcase',format:'webp',kind:a.dataset.kind,artwork:a.dataset.art})
  if(a.hash==='#buy')emit(area==='play'?'view_full_version':'purchase_info')
  if(a.hasAttribute('data-store'))emit('store_click')
 })

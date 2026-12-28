@@ -1,9 +1,9 @@
-let z=[],focusSide=1,linked=true,view=0,fitMode=true,full=false,serial=0,wanted=0,current=null,holding=false
+let z=[],focusSide=1,linked=true,view=0,fitMode=true,serial=0,wanted=0,current=null,holding=false
 const clamp=(a,m,M)=>Math.max(m,Math.min(M,a))
 const dims=[1024,960],stage=$('.stage'),notice=$('#notice')
-const pathFor=(a,i,hq)=>hq?[a.src,a.ani][i]:[a.src,a.ani][i].replace('.png','.webp')
+const pathFor=(a,i)=>[a.src,a.ani][i]
 const fitted=i=>Math.min(panes[i].clientWidth/widthOf(i),panes[i].clientHeight/(widthOf(i)*1.5))
-const widthOf=i=>full?dims[i]:360
+const widthOf=i=>dims[i]
 function draw(){
  if(!current)return
  panes.forEach((p,i)=>{
@@ -40,7 +40,7 @@ function mode(m){
 }
 all('.controls .tabs button').forEach((a,i)=>a.onclick=()=>mode(i))
 $('#fit').onclick=fit
-$('#actual').onclick=()=>{if(!full)return loadPair(wanted,true,true);fit();zoom(1);if(!view&&!linked){z[1-focusSide].s=1;draw()}}
+$('#actual').onclick=()=>{fit();zoom(1);if(!view&&!linked){z[1-focusSide].s=1;draw()}}
 $('#sync').onclick=()=>{linked=!linked;if(linked)z[1-focusSide]={...z[focusSide]};draw()}
 $('#minus').onclick=()=>zoom(z[focusSide].s/1.25);$('#plus').onclick=()=>zoom(z[focusSide].s*1.25)
 $('#slider').oninput=$('#pct').onchange=e=>zoom(+e.target.value/100)
@@ -80,60 +80,56 @@ function hold(on){
 }
 $('#hold').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);hold(true)}
 $('#hold').onlostpointercapture=()=>hold(false)
-$('#replay').onclick=()=>{if(view===1)mode(0);loadPair(wanted,full,false,true)}
-$('#quality').onclick=()=>loadPair(wanted,!full)
+$('#replay').onclick=()=>{if(view===1)mode(0);loadPair(wanted,true)}
 const warmed=new Map()
 function preload(){
  const keep=new Set()
  for(const offset of [-1,1])for(let i=0;i<2;i++){
-  const url=pathFor(rows[(cur+offset+rows.length)%rows.length],i,false)
+  const url=pathFor(rows[(cur+offset+rows.length)%rows.length],i).replace('-hq.webp','.webp')
   keep.add(url)
   if(!warmed.has(url)){const im=new Image();im.fetchPriority='low';im.src=url;warmed.set(url,im)}
  }
  for(const key of warmed.keys())if(!keep.has(key))warmed.delete(key)
 }
-async function loadPair(i,hq,actual=false,replay=false){
+async function loadPair(i,replay=false){
  const token=++serial,a=rows[i];wanted=i
- notice.hidden=false;notice.textContent=words.loading+' '+a.id+' · '+(hq?words.high:words.fast)
+ notice.hidden=false;notice.textContent=words.loading+' '+a.id+' · '+words.high
  const images=[0,1].map(k=>{
   const im=new Image();im.alt=k?a.motion:a.name;im.className=k?'motion':'still'
-  im.src=pathFor(a,k,hq)+(replay&&k?'?replay='+token:'')
+  im.src=pathFor(a,k)+(replay&&k?'?replay='+token:'')
   return im
  })
  let timer
  try{
   await Promise.race([Promise.all(images.map(im=>im.decode())),new Promise((_,reject)=>timer=setTimeout(reject,60000))])
   if(token!==serial||!d.open)return
-  const reset=!current||full!==hq
-  holding=false;current=a;full=hq;cur=i
+  const reset=!current
+  holding=false;current=a;cur=i
   panes.forEach((p,k)=>{p.querySelectorAll('img').forEach(im=>im.remove());p.prepend(images[k])})
   const alt=images[0].cloneNode();alt.hidden=true;panes[1].prepend(alt)
   stage.style.setProperty('--paper',a.color)
   describeArt(i)
-  $('#quality').textContent=(hq?words.fast:words.load+' · '+(sizes[Number(a.id)-1].reduce((x,y)=>x+y)).toFixed(1)+' MB')
-  $('#quality').classList.toggle('on',hq)
-  $('#qualityState').textContent=hq?words.high:words.fast+' · 360 × 540'
+  $('#qualityState').textContent=words.high
   if(reset||fitMode)fit();else draw()
-  if(actual){fitMode=false;z.forEach(t=>t.s=1);draw()}
   notice.hidden=true;preload()
  }catch{
   if(token!==serial||!d.open)return
   notice.textContent=words.fail+' '+a.id+' '
   const retry=document.createElement('button');retry.className='btn';retry.textContent=words.retry
-  retry.onclick=()=>loadPair(i,hq,actual,replay);notice.append(retry)
+  retry.onclick=()=>loadPair(i,replay);notice.append(retry)
  }finally{clearTimeout(timer)}
 }
 function openArt(i){
  if(!d.open){
-  current=null;linked=true;full=false;holding=false
+  current=null;linked=true;holding=false
   all('.more details').forEach(e=>e.open=false)
   d.querySelector('strong').textContent='';$('#save').replaceChildren()
-  $('#quality').textContent=words.high;$('#qualityState').textContent=''
+  $('#qualityState').textContent=''
   d.showModal();mode(0)
  }
- loadPair(i,full)
+ loadPair(i)
 }
-function step(k){if(rows.length)loadPair((wanted+k+rows.length)%rows.length,full)}
+function step(k){if(rows.length)loadPair((wanted+k+rows.length)%rows.length)}
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1)
 d.onkeydown=e=>{
  if(e.target.tagName==='INPUT')return
