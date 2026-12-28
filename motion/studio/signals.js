@@ -5,7 +5,7 @@ const area=end.dataset.area,settings=window.FanzoServices, local=['localhost','1
 const prod=location.protocol==='https:'&&location.hostname==='a8631071-blip.github.io'
 const langs=window.FanzoWords
 const cloud=prod&&['home','guide','features','examples','play'].includes(area)&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(settings.umami)
-let lang,T,allowed=false,uid,box,notice
+let lang,T,allowed=false,uid,box
 const events='page_view view_effect effect_feedback video_start video_progress video_complete play_start image_ready effect_apply effect_combo region_add region_preview line_preview recipe_import recipe_copy ai_prompt_copy view_full_version feedback_open purchase_info store_click download_apng download_gif share_file design_save after_download'.split(' ')
 const get=k=>{try{return localStorage.getItem('fanzo.studio.'+k)}catch{}}
 const set=(k,v)=>{try{localStorage.setItem('fanzo.studio.'+k,v)}catch{}}
@@ -49,28 +49,13 @@ function emit(name,v=0){
  }
 }
 window.fanzoEvent=emit
-function consent(ok){
- allowed=ok&&(local||cloud&&!sessionBlocked())
+function startStats(){
+ allowed=local||cloud&&!sessionBlocked()
  if(!allowed){pending.length=0;return}
- if(local){uid=get('visitor')||crypto.randomUUID();set('visitor',uid);emit('page_view')}
+ if(local&&!uid){uid=get('visitor')||crypto.randomUUID();set('visitor',uid);emit('page_view')}
  if(cloud&&!viewed){viewed=true;track('')}
 }
 const btn=(txt,fn)=>{let b=document.createElement('button');b.type='button';b.textContent=txt;b.onclick=fn;return b}
-function choice(){
- notice?.remove();notice=document.createElement('div');notice.className='fanzo-notice'
- const p=document.createElement('span')
- p.textContent=local?T.local+' '+T.consent:T.statNote+' '+T.privacyLong
- notice.append(p)
- for(const ok of [true,false]){
-  const button=btn(ok?T.yes:T.no,()=>{
-   notice.remove();set('consent',ok?'yes':'no');consent(ok);init()
-  })
-  if(ok&&!local&&sessionBlocked())button.disabled=true
-  notice.append(button)
- }
- const top=document.querySelector('header')
- if(top)top.after(notice);else document.body.prepend(notice)
-}
 function feedback(id=0,vote=''){
  emit('feedback_open',id)
  const link=settings.forms[lang]
@@ -129,18 +114,11 @@ function init(){
   if(font){font.textContent=en?'Original fonts ↗':'原創字型 ↗';font.href=font.href.split('?')[0]+'?lang='+(en?'en':'zh')}
  }
  end.replaceChildren(btn(T.feedback+' / '+T.question,()=>feedback()))
- if(local||cloud)end.append(btn(T.privacy+' · '+(allowed?T.yes:local&&!get('consent')?T.pending:T.no),()=>{choice();notice.scrollIntoView({block:'center'})}))
- if(notice?.isConnected)choice()
 }
-function sync(){
- if(cloud)consent(get('consent')!=='no')
- init()
-}
-sync()
+startStats()
+init()
 document.addEventListener('fanzo:languagechange',init)
-window.addEventListener('storage',e=>{if(e.key==='fanzo.studio.consent')sync()})
-window.addEventListener('pageshow',e=>{if(e.persisted)sync()})
-if(local){if(get('consent')==='yes'){consent(true);init()}else if(!get('consent'))choice()}
+window.addEventListener('pageshow',e=>{if(e.persisted){startStats();init()}})
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');if(!a)return
  if(a.hash==='#buy')emit(area==='play'?'view_full_version':'purchase_info')

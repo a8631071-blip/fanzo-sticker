@@ -1,14 +1,14 @@
-.fanzo-end,.fanzo-notice,.fanzo-box form>div,.fanzo-votes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fanzo-end,.fanzo-box form>div,.fanzo-votes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .fanzo-end{padding:12px 0}.fanzo-end[data-area="personal"],.fanzo-end[data-area="wall"]{justify-content:center;padding:20px;background:#10192d}
-.fanzo-notice,.fanzo-box{box-sizing:border-box;color:#f5faff;background:#162640;border:1px solid #55769b;padding:18px;border-radius:14px;font:15px/1.6 "Segoe UI",sans-serif}
-.fanzo-notice{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(94vw,880px);z-index:10000;box-shadow:0 8px 40px #0006}
-.fanzo-notice span{flex:1 1 300px}
+.fanzo-box{box-sizing:border-box;color:#f5faff;background:#162640;border:1px solid #55769b;padding:18px;border-radius:14px;font:15px/1.6 "Segoe UI",sans-serif}
+
+
 .fanzo-box{margin:auto;width:min(92vw,460px);max-height:90vh}
 .fanzo-box::backdrop{background:#081124b5}
 .fanzo-box textarea,.fanzo-box select{display:block;box-sizing:border-box;font:inherit;width:100%;margin:12px 0;padding:8px;background:white;color:#152442;border-radius:8px}
 .fanzo-box textarea{min-height:130px}.fanzo-box a{color:#98f5dc}
-.fanzo-end button,.fanzo-notice button,.fanzo-box button,.fanzo-votes button{background:#213756;color:#aef5eb;border:1px solid #486687;padding:7px 13px;border-radius:9px;font:15px/1.5 "Segoe UI",sans-serif;cursor:pointer}
-.fanzo-votes{margin-bottom:10px}.fanzo-notice button:first-of-type{background:#80f3d6;color:#10192d}
+.fanzo-end button,.fanzo-box button,.fanzo-votes button{background:#213756;color:#aef5eb;border:1px solid #486687;padding:7px 13px;border-radius:9px;font:15px/1.5 "Segoe UI",sans-serif;cursor:pointer}
+.fanzo-votes{margin-bottom:10px}
 body:has(.fanzo-end[data-area="home"]) .pricing{font-size:21px;color:#fff5df;margin:14px 0 22px}
 .lineproof{display:grid;grid-template-columns:min(35%,320px) 1fr;gap:20px;align-items:center}
 .lineproof img{background:#263c5b}.linewide a,#recipe a,.bench small a{color:#80f3d6}
@@ -43,8 +43,8 @@ html[lang=ja] .hero em{font-size:12px;letter-spacing:0}
 #detail .fanzo-closeup .crop[data-crop="2"] img{transform:scale(2.25);transform-origin:93% 58%}
 #detail .fanzo-closeup .crop[data-crop="3"] img{transform:scale(2.25);transform-origin:50% 56%}
 
-.fanzo-notice{position:static;transform:none;margin:12px auto;box-shadow:none;width:min(94%,1080px);padding:10px 14px;gap:8px}
-.fanzo-notice details{flex:1 1 310px;border:0;margin:0;padding:0}.fanzo-notice summary{font:inherit;cursor:pointer;color:#f1f8ff;margin:0}.fanzo-notice p{font:inherit;color:#d6e5fc}
+
+
 dialog.fanzo-box :is(input,textarea,select,option){background:#0c1930;color:#fcfdff;color-scheme:dark;border:1px solid #819aba;border-radius:7px;padding:9px}dialog.fanzo-box ::placeholder{color:#c0d0ea;opacity:1}
 .fanzo-box a[href*="github.com"]{font-size:13px;color:#bfceea}
 .sampleRow{margin:28px auto;max-width:1080px;background:#142744;padding:22px;border-radius:18px;color:white}.sampleRow .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.sampleRow a{color:#99f6df;border:1px solid #4b7182;border-radius:10px;padding:9px 13px;overflow-wrap:anywhere}
