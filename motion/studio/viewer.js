@@ -1,15 +1,16 @@
 let z=[],focusSide=1,linked=true,view=0,fitMode=true,serial=0,wanted=0,current=null,holding=false
 const clamp=(a,m,M)=>Math.max(m,Math.min(M,a))
-const dims=[1024,960],stage=$('.stage'),notice=$('#notice')
+const stage=$('.stage'),notice=$('#notice')
 const pathFor=(a,i)=>[a.src,a.ani][i]
-const fitted=i=>Math.min(panes[i].clientWidth/widthOf(i),panes[i].clientHeight/(widthOf(i)*1.5))
-const widthOf=i=>dims[i]
+const fitted=i=>Math.min(panes[i].clientWidth/widthOf(i),panes[i].clientHeight/(heightOf(i)))
+const widthOf=i=>current?.dimensions[i][0]||1
+const heightOf=i=>current?.dimensions[i][1]||1
 function draw(){
  if(!current)return
  panes.forEach((p,i)=>{
   if(p.hidden)return
   const a=z[i],still=!i||holding,w=widthOf(still?0:1)*a.s
-  const dx=Math.max(0,(w-p.clientWidth)/2),dy=Math.max(0,(w*1.5-p.clientHeight)/2)
+  const dx=Math.max(0,(w-p.clientWidth)/2),dy=Math.max(0,(heightOf(still?0:1)*a.s-p.clientHeight)/2)
   a.x=clamp(a.x,-dx,dx);a.y=clamp(a.y,-dy,dy)
   for(const im of p.querySelectorAll('img')){
    im.style.width=(widthOf(im.classList.contains('still')?0:1)*a.s)+'px'
@@ -104,6 +105,7 @@ async function loadPair(i,replay=false){
   await Promise.race([Promise.all(images.map(im=>im.decode())),new Promise((_,reject)=>timer=setTimeout(reject,60000))])
   if(token!==serial||!d.open)return
   const reset=!current
+  a.dimensions=images.map(im=>[im.naturalWidth,im.naturalHeight])
   holding=false;current=a;cur=i
   panes.forEach((p,k)=>{p.querySelectorAll('img').forEach(im=>im.remove());p.prepend(images[k])})
   const alt=images[0].cloneNode();alt.hidden=true;panes[1].prepend(alt)
