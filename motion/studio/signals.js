@@ -4,7 +4,7 @@ const end=document.querySelector('.fanzo-end');if(!end)return
 const area=end.dataset.area,settings=window.FanzoServices, local=['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='18786'
 const prod=location.protocol==='https:'&&location.hostname==='a8631071-blip.github.io'
 const langs=window.FanzoWords
-const cloud=prod&&['home','guide','features','examples','play'].includes(area)&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(settings.umami)
+const cloud=prod&&['home','guide','features','examples','play','showcase'].includes(area)&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(settings.umami)
 let lang,T,allowed=false,uid,box
 const events='page_view view_effect effect_feedback video_start video_progress video_complete play_start image_ready effect_apply effect_combo region_add region_preview line_preview recipe_import recipe_copy ai_prompt_copy view_full_version feedback_open purchase_info store_click download_apng download_gif share_file design_save after_download'.split(' ')
 const get=k=>{try{return localStorage.getItem('fanzo.studio.'+k)}catch{}}
@@ -13,7 +13,7 @@ const post=async(path,obj)=>{
  const res=await fetch('/__fanzo/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj),referrerPolicy:'no-referrer',keepalive:true})
  return res.ok
 }
-// Only report the five product sections. Never pass a raw URL, fragment, title or user input.
+// Only report the product sections. Never pass a raw URL, fragment, title or user input.
 const sessionBlocked=()=>navigator.globalPrivacyControl===true||['1','yes'].includes(navigator.doNotTrack)
 let script,trial=false,viewed=false
 const pending=[]
@@ -121,6 +121,7 @@ document.addEventListener('fanzo:languagechange',init)
 window.addEventListener('pageshow',e=>{if(e.persisted){startStats();init()}})
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');if(!a)return
+ if(area==='showcase'&&a.hasAttribute('download')&&allowed&&cloud)track('download')
  if(a.hash==='#buy')emit(area==='play'?'view_full_version':'purchase_info')
  if(a.hasAttribute('data-store'))emit('store_click')
 })

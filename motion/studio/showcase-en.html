@@ -1,0 +1,150 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Showcase · Fanzo Motion Studio</title><meta name="description" content="Full quality, no watermark. Personal viewing, testing and sharing only. No commercial use."><meta property="og:title" content="Showcase · Fanzo Motion Studio"><meta property="og:description" content="Full quality, no watermark. Personal viewing, testing and sharing only. No commercial use."><meta property="og:image" content="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/cover-en.png"><meta property="og:type" content="website"><meta property="og:url" content="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/showcase-en.html"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="900"><meta property="og:image:type" content="image/png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/cover-en.png"><link rel="icon" href="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/fanzo-wordmark-frames-v2-96.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/fanzo-wordmark-frames-v2-192.png" sizes="192x192"><link rel="shortcut icon" href="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/fanzo-wordmark-frames-v2-96.png" type="image/png"><link rel="canonical" href="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/showcase-en.html"><link rel="alternate" hreflang="zh-TW" href="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/showcase.html"><link rel="alternate" hreflang="en" href="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/showcase-en.html"><link rel="alternate" hreflang="ja" href="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/showcase-ja.html"><link rel="alternate" hreflang="th" href="https://a8631071-blip.github.io/fanzo-sticker/motion/studio/showcase-th.html"><link rel="stylesheet" href="showcase.css"><link rel="stylesheet" href="site-plus.css"><script defer src="site-words.js"></script><script defer src="services.js"></script><script defer src="signals.js"></script></head><body><header><a class="brand" href="en.html"><i>✳</i> Fanzo Motion Studio</a><nav><a href="en.html">Overview</a><a href="features-en.html" >Features</a><a href="guide-en.html" >Guide</a><a href="examples-en.html" >Gallery</a><a href="showcase-en.html" aria-current="page">Showcase</a><a href="play-en.html" >Playground</a></nav><div class="locale"><a class="lang" href="showcase.html" hreflang="zh-TW" >繁中</a><a class="lang" href="showcase-en.html" hreflang="en" aria-current="page">EN</a><a class="lang" href="showcase-ja.html" hreflang="ja" >日本語</a><a class="lang" href="showcase-th.html" hreflang="th" >ไทย</a></div><a class="purchase" href="en.html#buy">Buy now</a></header><main>
+<section><details open id="films"><summary>Videos <small>Mandarin · Traditional Chinese captions</small></summary><div class="films"></div><button id="moreFilm" class="btn" hidden>More videos</button></details><a class="right jump" href="#works" onclick="$('#works details').open=true">View artwork ↓</a></section>
+<section id="works"><details open id="worksBody"><summary>Artwork </summary>
+<div class="row right"><button class="btn" id="filters" aria-expanded="false">☷　Filters ﹀</button><div class="tabs"><button id="gallery" class="on">▦　Grid</button><button id="table">☰　Table</button></div></div>
+<div class="tools" hidden><input id="query" type="search" placeholder="Search artwork or effects"><select id="filter" aria-label="Category"><option value="">All categories</option></select><select id="sort" aria-label="Sort"><option>ID ascending</option><option>ID descending</option><option>Artwork</option><option>Animation</option><option>Newest</option></select><select id="size" aria-label="Page size"><option value="12">Show 12 per page</option><option value="24">Show 24 per page</option><option value="48">Show 48 per page</option></select><select id="bg" aria-label="Background"><option>Default</option><option>White</option><option>Black</option><option>Checkerboard</option></select><button class="btn" id="pause">Show stills</button><button class="btn" id="again">↻ Replay</button><button class="btn" id="reset">Reset</button></div>
+<p class="license"><b>Free original downloads</b>Full quality, no watermark. Personal viewing, testing and sharing only. No commercial use.</p><div id="list"></div><div id="pages" class="row"></div><div class="note">An AI assistant made these four pieces in Fanzo Motion Studio. Manual editing needs no AI account. AI workflows require a separate compatible service and may cost extra.</div></details></section>
+<footer><div class="fanzo-end" data-area="showcase"></div>Fanzo Motion Studio 1.2<a class="jump" href="play-en.html">Try your own image ↗</a></footer></main>
+<dialog id="video"><div class="row"><strong></strong><button class="btn fs">Full screen</button><button class="close" aria-label="Close video">×</button></div><video controls playsinline></video></dialog>
+<dialog id="detail"><div class="viewer"><div class="row"><button id="prev">← Prev</button><strong></strong><button id="next">Next →</button><button class="close" aria-label="Close artwork">×</button></div>
+<div class="stage"><div class="pane" data-i="0"><img><span></span></div><div class="pane" data-i="1"><img><span></span></div></div>
+<div class="controls"><button class="btn" id="minus">−</button><input type="range" aria-label="Zoom" id="slider" min="25" max="500"><button class="btn" id="plus">＋</button><input type="number" id="pct" aria-label="Zoom %" min="25" max="500"> % <button class="btn" id="fit">Fit</button><button class="btn" id="actual">1:1</button><button class="btn on" id="sync">Sync zoom</button><button class="btn fs">Full screen</button></div>
+<div class="controls"><div class="tabs"><button class="on">Compare</button><button>Still</button><button>Motion</button></div><button class="btn" style="touch-action:none" id="hold">Hold for still</button><button class="btn" id="back">Background</button><button class="btn" id="replay">↻ Replay</button></div>
+<div id="save"></div><div class="more"><details name="about"><summary>Details</summary><div id="info"></div></details><details name="about"><summary>Effects</summary><div id="fx"></div></details><details name="about"><summary>AI prompt</summary><div><p id="prompt"></p><button id="copy" class="btn">Copy prompt</button></div></details><details name="about" hidden><summary>More versions</summary><div id="related"></div></details></div></div></dialog>
+<script>
+const $=s=>document.querySelector(s),data=[
+['02','Astromancer','Astral Awakening','Game character','Electric arcs, pulsing light, metallic glints, flowing cape','#0e2639',' Contract the astrolabe to charge it, expand rapidly, discharge sparks and settle.'],
+['03','Kimono Girl','Spring Flight','Illustration','Flowing hair, billowing sleeves, flying crane, embroidery glint','#f5dfd0',' Keep the face still, let the breeze lift the hair and hem, and fly the paper crane in an arc.'],
+['04','Mango Oolong','Summer Splash','Food & drink','Jelly bounce, frost, comic impact, glowing logo','#c9f2e3',' Land the cup, bounce each garnish in sequence, then light up the logo.'],
+['01','Noir & Gold','Golden Nocturne','Luxury ad','Metallic reflections, light sweep, pulse, sparkles','#291c19',' Float the bottle slowly. Light the cap, bottle and amber in sequence.']
+].map(([file,name,motion,cat,fx,color,brief],i)=>({file,name,motion,cat,fx,color,brief,id:'00'+(i+1),src:'showcase/'+(i+1)+'-original.png',ani:'showcase/'+(i+1)+'-motion.png'}))
+
+const all=s=>[...document.querySelectorAll(s)],site=''
+const films=[['What changed after my feedback to AI','00:40','showcase/1-original.webp','showcase/revision.mp4'],['Fanzo Motion Studio in 90 seconds','01:30','studio-cat.png','intro.mp4']]
+const d=$('#detail'),v=$('#video'),vid=$('video'),box=$('#list'),panes=all('.pane')
+$('.films').innerHTML=films.map(([title,dur,src],i)=>'<button class="film" onclick="movie('+i+')"><div class="poster"><img alt="" src="'+src+'"><i>▶</i><b>'+dur+'</b></div>'+title+'</button>').join('')
+let expanded=false
+function fold(){all('.film').forEach((f,i)=>f.hidden=!expanded&&i>=4);$('#moreFilm').hidden=films.length<=4;$('#moreFilm').textContent=expanded?'Show less':'More videos'}
+fold();$('#moreFilm').onclick=()=>{expanded=!expanded;fold()}
+function movie(i){v.querySelector('strong').textContent=films[i][0];vid.src=films[i][3];v.showModal();vid.play().catch(()=>{})}
+v.onclose=()=>{vid.pause();vid.removeAttribute('src');vid.load()}
+for(let a of [v,d]){
+ a.querySelector('.close').onclick=()=>a.close()
+ a.onclick=e=>{let r=a.getBoundingClientRect();if(e.target===a&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))a.close()}
+ a.querySelector('.fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():a.querySelector(a===v?'video':'.viewer').requestFullscreen()
+ a.addEventListener('close',()=>{if(document.fullscreenElement)document.exitFullscreen()})
+}
+document.onfullscreenchange=()=>{all('.fs').forEach(b=>b.textContent=document.fullscreenElement?'Exit full screen':'Full screen')}
+let tab=false,stop=false,rows,page=0,cur=0,tick=''
+const choices=['','#fff','#050505','repeating-conic-gradient(#aaa 0 25%,#ddd 0 50%) 0/24px 24px']
+$('#bg').onchange=()=>document.body.style.setProperty('--bg',choices[$('#bg').selectedIndex])
+$('#back').onclick=()=>{$('#bg').selectedIndex=($('#bg').selectedIndex+1)%4;$('#bg').onchange()}
+$('#filters').onclick=e=>{let a=$('.tools');a.hidden=!a.hidden;e.target.setAttribute('aria-expanded',!a.hidden);e.target.classList.toggle('on',!a.hidden)}
+for(let c of new Set(data.map(a=>a.cat)))$('#filter').add(new Option(c,c))
+function img(a,k){let m=k&&!stop;return '<div class="paper"><img loading="lazy" class="'+(m?'motion':'still')+'" alt="'+(m?a.motion:a.name)+'" src="'+((m?a.ani:a.src).replace('.png','.webp')+(m?tick:''))+'">'+(k?'<span class="expand">⤢</span>':'')+'</div>'}
+const sizes=[[3.0, 34.8], [2.7, 31.2], [2.4, 21.7], [2.0, 22.0]]
+function links(a){
+ return '<div class="dls">'+[a.src,a.ani].map((u,i)=>'<a href="'+u+'" download="Fanzo-'+a.id+(i?'-APNG':'-PNG')+'.png" aria-label="Download '+(i?a.motion:a.name)+' '+(i?'APNG':'PNG')+'">↓ '+(i?'APNG':'PNG')+' · '+sizes[Number(a.id)-1][i]+' MB</a>').join('')+'</div>'
+}
+function render(){
+ let s=$('#query').value.trim().toLowerCase(),c=$('#filter').value,k=$('#sort').selectedIndex,N=+$('#size').value
+ rows=data.filter(a=>(!c||c===a.cat)&&[a.name,a.motion,a.fx,a.cat,a.id,a.brief].join(' ').toLowerCase().includes(s)).sort((a,b)=>k===4?data.indexOf(b)-data.indexOf(a):k<2?(a.id-b.id)*(k?-1:1):a[k===2?'name':'motion'].localeCompare(b[k===2?'name':'motion'],'en'))
+ let items=rows.slice(page*N,page*N+N),cap=stop?'Still':'Motion'
+ $('#pause').textContent=stop?'Resume':'Show stills'
+ $('#gallery').classList.toggle('on',!tab);$('#table').classList.toggle('on',tab)
+ box.className=tab?'':'grid'
+ const attr=(a,i)=>'class="'+(tab?'':'work ')+(a.file.startsWith('03')?'low':'')+'" style="--paper:'+a.color+'" onclick="if(!event.target.closest(\'.dls\'))openArt('+(page*N+i)+')"'
+ box.innerHTML=!items.length?'<p>No matches. Try another search or category.</p>':tab?'<table><thead><tr><th>ID</th><th>Artwork</th><th>Original</th><th>'+cap+'</th><th>Animation</th><th>Category</th><th>Effects</th><th>View</th></tr></thead><tbody>'+items.map((a,i)=>'<tr '+attr(a,i)+'><td>'+a.id+'</td><td>'+a.name+'</td><td>'+img(a,0)+'</td><td>'+img(a,1)+'</td><td>'+a.motion+'</td><td>'+a.cat+'</td><td>'+a.fx+'</td><td><button>Zoom ↗</button>'+links(a)+'</td></tr>').join('')+'</tbody></table>':items.map((a,i)=>'<article class="entry"><button '+attr(a,i)+'><div class="pair">'+img(a,0)+img(a,1)+'</div><div class="cap"><span><small>Original</small>'+a.name+'</span><span><small>'+cap+'</small>'+(stop?a.name:a.motion)+'</span></div></button>'+links(a)+'</article>').join('')
+ $('#pages').innerHTML=rows.length>N?Array.from({length:Math.ceil(rows.length/N)},(_,i)=>'<button class="btn '+(page===i?'on':'')+'" onclick="page='+i+';render();box.scrollIntoView()">'+(i+1)+'</button>').join(''):''
+}
+$('#table').onclick=()=>{tab=true;render()};$('#gallery').onclick=()=>{tab=false;render()}
+$('#filter').onchange=$('#sort').onchange=$('#size').onchange=$('#query').oninput=()=>{page=0;render()}
+$('#reset').onclick=()=>{all('.tools select').forEach(a=>a.selectedIndex=0);$('#query').value='';page=0;stop=false;$('#bg').onchange();render()}
+$('#pause').onclick=()=>{stop=!stop;render()}
+$('#again').onclick=()=>{stop=false;tick='?t='+Date.now();render()}
+render()
+const effects=[['pulse','electricArc','holoFoil','shine','swayX','swayY','wag'],['swayX','swayY','shine','v48SecondaryBend','spin','wag','sparkle'],['jelly','shine','sparkle','pulse','v48HitStop','frostCrystal','v48SecondaryBend'],['shine','sparkle','holoFoil','pulse','wag','swayY','actionShineOnce']]
+const labels=["Glowing pulse", "Electric Arc", "Holo Foil Glint", "Light Sweep", "Horizontal Sway", "Vertical Float", "Wag", "Soft Secondary Bend", "Rotate", "Sparkle Particles", "Jelly", "Comic Hit-Stop Combo", "Frost Crystal", "Single Light Sweep"],keys=[...new Set(effects.flat())]
+let z=[],focusSide=1,linked=true,view=0,fitMode=true
+const clamp=(a,m,M)=>Math.max(m,Math.min(M,a))
+function fitted(i){let p=panes[i];return Math.min(p.clientWidth/960,p.clientHeight/1440)}
+function draw(){
+ panes.forEach((p,i)=>{
+  if(p.hidden)return
+  let a=z[i],im=p.querySelector('img'),still=im.classList.contains('still'),w=960*a.s
+  let dx=Math.max(0,(w-p.clientWidth)/2),dy=Math.max(0,(w*1.5-p.clientHeight)/2)
+  a.x=clamp(a.x,-dx,dx);a.y=clamp(a.y,-dy,dy)
+  im.style.width=w*(still?.9:1)+'px'
+  im.style.transform='translate(-50%,-50%) translate('+a.x+'px,'+(a.y+(still&&rows[cur].file.startsWith('03')?72*a.s:0))+'px)'
+  p.classList.toggle('selected',!linked&&!view&&focusSide===i)
+  p.querySelector('span').textContent=(still?'Original · '+rows[cur].name:'Motion · '+rows[cur].motion)+'　'+Math.round(a.s*100)+'%'
+ })
+ $('#slider').min=Math.min(25,Math.floor(z[focusSide].s*100));$('#pct').min=$('#slider').min;$('#pct').value=$('#slider').value=Math.round(z[focusSide].s*100)
+ $('#sync').disabled=!!view;$('#sync').classList.toggle('on',linked);$('#sync').textContent=linked?'Sync zoom':'Separate zoom'
+}
+function fit(){fitMode=true;z=panes.map((p,i)=>({s:fitted(i)||1,x:0,y:0}));draw()}
+function update(i,s,x=0,y=0,mx=0,my=0){
+ focusSide=i;let a=z[i];fitMode=false;let r=s/a.s
+ z[i]={s,x:x+(a.x-x)*r+mx,y:y+(a.y-y)*r+my}
+ if(linked&&!view)z[1-i]={...z[i]}
+ draw()
+}
+function zoom(s,i=focusSide,x=0,y=0){update(i,clamp(s,.25,5),x,y)}
+function mode(m){
+ view=m;focusSide=m===1?0:1;panes[0].hidden=m===2;panes[1].hidden=m===1
+ all('.controls .tabs button').forEach((a,i)=>a.classList.toggle('on',i===m))
+ $('#hold').disabled=m===1;fit()
+
+ if(m)zoom(Math.min(5,Math.max(.65,fitted(focusSide)*1.55)))
+}
+all('.controls .tabs button').forEach((a,i)=>a.onclick=()=>mode(i))
+$('#fit').onclick=fit;$('#actual').onclick=()=>zoom(1)
+$('#sync').onclick=()=>{linked=!linked;if(linked)z[1-focusSide]={...z[focusSide]};draw()}
+$('#minus').onclick=()=>zoom(z[focusSide].s/1.25);$('#plus').onclick=()=>zoom(z[focusSide].s*1.25)
+$('#slider').oninput=$('#pct').onchange=e=>zoom(+e.target.value/100)
+$('#pct').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+panes.forEach((p,i)=>{
+ const points=new Map()
+ function pos(e){let b=p.getBoundingClientRect();return [e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2]}
+ p.onwheel=e=>{e.preventDefault();zoom(z[i].s*Math.exp(-e.deltaY*.0016),i,...pos(e))}
+ p.ondblclick=e=>{if(z[i].s>fitted(i)*1.1)fit();else zoom(Math.max(1,fitted(i)*2),i,...pos(e))}
+ p.onpointerdown=e=>{focusSide=i;points.set(e.pointerId,pos(e));p.setPointerCapture(e.pointerId);draw()}
+ p.onpointermove=e=>{
+  if(!points.has(e.pointerId))return
+  let [x,y]=points.get(e.pointerId),[u,v]=pos(e),s=z[i].s
+  if(points.size===2){
+   let [X,Y]=[...points].find(([id])=>id!==e.pointerId)[1]
+   update(i,clamp(s*Math.hypot(u-X,v-Y)/Math.max(1,Math.hypot(x-X,y-Y)),.25,5),(x+X)/2,(y+Y)/2,(u-x)/2,(v-y)/2)
+  }else update(i,s,0,0,u-x,v-y)
+  points.set(e.pointerId,[u,v])
+ }
+ p.onlostpointercapture=p.onpointercancel=p.onpointerup=e=>points.delete(e.pointerId)
+})
+function switchArt(still=false){
+ let im=panes[1].querySelector('img');im.classList.toggle('still',still);im.src=still?rows[cur].src:rows[cur].ani+tick;draw()
+}
+$('#hold').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);switchArt(true)}
+$('#hold').onlostpointercapture=()=>switchArt()
+$('#replay').onclick=()=>{tick='?t='+Date.now();if(view===1)mode(0);switchArt()}
+
+function openArt(i){
+ cur=i;let a=rows[i],n=data.indexOf(a)
+ $('#save').innerHTML='Full quality, no watermark. Personal viewing, testing and sharing only. No commercial use. '+links(a)
+ d.querySelector('strong').textContent=a.id+'　'+a.name+' → '+a.motion
+ panes[0].querySelector('img').className='still';panes[0].querySelector('img').src=a.src
+ all('.more details').forEach(e=>e.open=false)
+ $('#info').textContent='Artwork　'+a.name+'　／　Animation　'+a.motion+'　／　'+a.cat+'　／　960 × 1440　／　20 frames · 2 s loop / AI assisted'
+ $('#fx').innerHTML=effects[n].map(k=>'<a target="_blank" rel="noopener" href="'+site+'features-en.html#'+k+'">'+labels[keys.indexOf(k)]+' ↗</a>').join('')
+ $('#prompt').textContent='In Fanzo Motion Studio, take inspiration from work '+a.id+ ' “'+a.motion+'”. '+a.brief+' Adapt regions and settings to my image and save an editable project.'
+ $('#copy').textContent='Copy prompt'
+ $('#related').innerHTML=rows.map((b,j)=>b.file===a.file&&j!==i?'<button onclick="openArt('+j+')">'+b.motion+'</button>':'').join('')
+ $('#related').parentNode.hidden=!$('#related').innerHTML
+ if(!d.open)d.showModal()
+ linked=true;mode(0);switchArt()
+}
+$('#copy').onclick=async e=>{let t=$('#prompt').textContent;try{await navigator.clipboard.writeText(t);e.target.textContent='Copied'}catch{prompt('Copy prompt',t)}}
+function step(k){openArt((cur+k+rows.length)%rows.length)}
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1)
+d.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}
+new ResizeObserver(()=>{if(d.open&&z.length)fitMode?fit():draw()}).observe($('.stage'))
+</script></body></html>
