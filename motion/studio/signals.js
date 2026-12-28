@@ -21,13 +21,13 @@ function flush(){
  if(!allowed||sessionBlocked()){pending.length=0;return}
  if(!window.umami)return
  while(pending.length){
-  const name=pending.shift()
-  window.umami.track({website:settings.umami,hostname:location.hostname,url:'/fanzo-sticker/motion/studio/'+area,title:area,...(name?{name}:{})})
+  const {name,data}=pending.shift()
+  window.umami.track({website:settings.umami,hostname:location.hostname,url:'/fanzo-sticker/motion/studio/'+area,title:area,...(name?{name}:{}),...(data?{data}:{})})
  }
 }
-function track(name){
+function track(name,data){
  if(!cloud||!allowed||sessionBlocked())return
- if(pending.length<40)pending.push(name)
+ if(pending.length<40)pending.push({name,data})
  if(!script){
   script=document.createElement('script')
   script.src='https://cloud.umami.is/script.js'
@@ -43,7 +43,7 @@ function emit(name,v=0){
  if(!allowed)return
  if(local&&events.includes(name)&&Number.isInteger(v)&&v>=0&&v<=999)post('event',{area,lang,choice:v,name,uid}).catch(()=>{})
  if(!cloud||area!=='play')return
- if(name==='download_apng'||name==='download_gif')track('download')
+ if(name==='download_apng'||name==='download_gif')track('download',{source:'play',format:name.slice(9)})
  else if(!trial&&['image_ready','effect_apply','effect_combo','region_add','recipe_import','adjust'].includes(name)){
   trial=true;track('trial')
  }
@@ -65,17 +65,17 @@ function feedback(id=0,vote=''){
   window.open(u.href,'_blank','noopener,noreferrer');return
  }
  box?.remove();box=document.createElement('dialog');box.className='fanzo-box';box.setAttribute('aria-label',T.feedback)
- box.innerHTML='<form><strong></strong><small></small><select name="topic"></select><input name="useCase" maxlength="80"><textarea required maxlength="1200" name="message"></textarea><select name="price"><option value=""></option><option>NT$199</option><option>NT$299</option></select><div></div><p role="status"></p></form>'
+ box.innerHTML='<form><strong></strong><small></small><select name="topic"></select><input name="useCase" maxlength="80"><textarea required maxlength="1200" name="message"></textarea><div></div><p role="status"></p></form>'
  const form=box.querySelector('form'),inputs=form.elements,msg=form.querySelector('p')
  form.querySelector('strong').textContent=T.feedback+(id?' · #'+id+' '+vote:'')
  form.querySelector('small').textContent=local?T.local:T.publicNote
  T.topics.split(',').forEach((t,i)=>inputs.topic.add(new Option(t,i)))
- inputs.topic.setAttribute('aria-label',T.feedback);inputs.price.options[0].textContent=T.optional;inputs.price.setAttribute('aria-label',T.optional)
+ inputs.topic.setAttribute('aria-label',T.feedback)
  inputs.useCase.placeholder=T.using;inputs.useCase.setAttribute('aria-label',T.using);inputs.message.placeholder=T.what;inputs.message.setAttribute('aria-label',T.what)
  const row=form.querySelector('div')
  if(local){let send=btn(T.send);send.type='submit';row.append(send)}
  else{
-  const text=()=>['Fanzo Studio 1.2 · '+lang+' · '+area+(id?' #'+id+' '+vote:''),inputs.topic.selectedOptions[0].text,inputs.useCase.value,inputs.message.value.trim(),inputs.price.value].filter(Boolean).join('\n')
+  const text=()=>['Fanzo Studio 1.2 · '+lang+' · '+area+(id?' #'+id+' '+vote:''),inputs.topic.selectedOptions[0].text,inputs.useCase.value,inputs.message.value.trim()].filter(Boolean).join('\n')
   const a=document.createElement('a');a.href='https://www.facebook.com/profile.php?id=61592913950425';a.target='_blank';a.rel='noreferrer';a.textContent='Facebook ↗'
   row.append(btn(T.copyMsg+' ⧉',async()=>{
    if(!form.reportValidity())return
@@ -91,7 +91,7 @@ function feedback(id=0,vote=''){
  form.onsubmit=async e=>{
   e.preventDefault();if(!local||!inputs.message.value.trim())return
   const b=row.firstChild;b.disabled=true
-  try{if(!await post('feedback',{area,lang,id,vote,topic:+inputs.topic.value,message:[inputs.useCase.value,inputs.message.value.trim()].filter(Boolean).join(' · '),price:inputs.price.value}))throw Error()
+  try{if(!await post('feedback',{area,lang,id,vote,topic:+inputs.topic.value,message:[inputs.useCase.value,inputs.message.value.trim()].filter(Boolean).join(' · '),price:''}))throw Error()
    msg.textContent=T.thanks;inputs.message.value=''
   }catch{msg.textContent=T.offline;b.disabled=false}
  }
@@ -121,7 +121,7 @@ document.addEventListener('fanzo:languagechange',init)
 window.addEventListener('pageshow',e=>{if(e.persisted){startStats();init()}})
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');if(!a)return
- if(area==='showcase'&&a.hasAttribute('download')&&allowed&&cloud)track('download')
+ if(area==='showcase'&&a.hasAttribute('download')&&/^\d{3}$/.test(a.dataset.art)&&['png','apng'].includes(a.dataset.kind))track('download',{source:'showcase',format:a.dataset.kind,artwork:a.dataset.art})
  if(a.hash==='#buy')emit(area==='play'?'view_full_version':'purchase_info')
  if(a.hasAttribute('data-store'))emit('store_click')
 })
