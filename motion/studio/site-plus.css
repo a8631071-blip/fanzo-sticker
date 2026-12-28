@@ -49,3 +49,8 @@ dialog.fanzo-box :is(input,textarea,select,option){background:#0c1930;color:#fcf
 .fanzo-box a[href*="github.com"]{font-size:13px;color:#bfceea}
 .sampleRow{margin:28px auto;max-width:1080px;background:#142744;padding:22px;border-radius:18px;color:white}.sampleRow .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.sampleRow a{color:#99f6df;border:1px solid #4b7182;border-radius:10px;padding:9px 13px;overflow-wrap:anywhere}
 .deep summary{cursor:pointer;color:#abf5e2}
+
+#buy .store-links{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+#buy .store-links a{background:#80f1de;color:#092034;border-radius:14px;padding:14px 16px;font-size:1rem;font-weight:750;text-decoration:none;max-width:100%;box-sizing:border-box}
+#buy .store-links del{font-size:.84em;font-weight:500}
+#buy .store-links a:is(:hover,:focus-visible){background:white;text-decoration:underline}
