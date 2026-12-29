@@ -1,0 +1,27 @@
+.film:nth-child(-n+2) .poster img{width:100%;height:100%;inset:0;object-fit:cover}
+#video .row{gap:9px;flex-wrap:wrap;padding:8px}#video strong{flex:1;font-size:16px}#cc{padding:6px;background:#17243a;color:white;border:1px solid #7388a8;border-radius:8px;max-width:124px}#video video{height:min(82dvh,calc(100dvh - 116px));max-width:92vw}#video video::cue{font-size:85%;background:#081328ed;color:white}
+#worksBody.wordsOnly>:not(summary):not(.volumes):not(#words){display:none!important}
+#words{margin-top:26px;border-top:1px solid var(--line);scroll-margin-top:130px}
+#words[hidden],#cc[hidden]{display:none!important}
+#words h2{font-size:clamp(23px,3vw,38px);line-height:1.3;margin:26px 0 14px}
+#words p{color:#c6d2e2;margin:6px 0;line-height:1.65}
+#words .terms{color:#ffdb88;margin-bottom:24px}
+#words details{margin:18px 0 32px}
+#words summary{font-size:clamp(20px,2vw,28px);gap:14px;flex-wrap:wrap;padding:12px 0}
+#words summary small{color:var(--mint)}
+.boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,26px);margin:12px 0}
+.board{border-radius:15px;background:#fff0d2;overflow:hidden;cursor:zoom-in;min-width:0}
+.board:hover{box-shadow:0 0 0 2px var(--mint)}
+.board img{width:100%;max-width:390px;height:auto;display:block;margin:auto}
+#words details+details .board{background:#243554}
+.board span{padding:14px;display:flex;justify-content:space-between;gap:6px;align-items:center;background:#162339;color:white;flex-wrap:wrap;font-weight:bold}
+.board small{color:var(--mint)}
+.routes{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 40px}
+.routes a,#bigboard button{background:#223650;color:#e9f9ff;padding:11px 17px;border-radius:9px;font-weight:bold}
+.routes a:first-child{background:var(--mint);color:#0b2125}
+#bigboard{padding:12px;max-width:98vw;max-height:98dvh}
+#bigboard>div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#bigboard figure{margin:10px auto 0;overflow:auto;max-height:80dvh;max-width:90vw;background:#364460;border-radius:12px}
+#bigboard img{display:block;max-width:none;margin:auto}
+@media(max-width:680px){.boards{grid-template-columns:1fr}.board{max-width:375px;width:100%;margin:auto}#video strong{flex-basis:100%;font-size:14px}#video .row{gap:5px}#video .close{margin-left:auto}#bigboard button{padding:9px 13px}.routes a{text-align:center;flex-grow:1}}
+@media(max-height:520px){#video strong{display:none}#video video{height:calc(100dvh - 86px)}}

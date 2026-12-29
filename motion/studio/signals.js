@@ -42,6 +42,12 @@ function track(name,data){
 function emit(name,v=0){
  if(!allowed)return
  if(local&&events.includes(name)&&Number.isInteger(v)&&v>=0&&v<=999)post('event',{area,lang,choice:v,name,uid}).catch(()=>{})
+ if(cloud&&area==='showcase'){
+  if(['video_start','video_complete'].includes(name)&&[15,30,40,90].includes(v)) track(name,{seconds:v})
+  if(name==='board_view'&&Number.isInteger(v)&&v>=1&&v<=6)track(name,{board:v})
+  if(name==='showcase_link'&&[0,1,2].includes(v))track(name,{destination:['trial','effects','purchase'][v]})
+  return
+ }
  if(!cloud||area!=='play')return
  if(name==='download_apng'||name==='download_gif')track('download',{source:'play',format:name.slice(9)})
  else if(!trial&&['image_ready','effect_apply','effect_combo','region_add','recipe_import','adjust'].includes(name)){
