@@ -40,6 +40,7 @@ function track(name,data){
  flush()
 }
 function emit(name,v=0){
+ if(FanzoNav.replay)return
  if(!allowed)return
  if(local&&events.includes(name)&&Number.isInteger(v)&&v>=0&&v<=999)post('event',{area,lang,choice:v,name,uid}).catch(()=>{})
  if(cloud&&area==='showcase'){
@@ -78,6 +79,13 @@ function feedback(id=0,vote=''){
  T.topics.split(',').forEach((t,i)=>inputs.topic.add(new Option(t,i)))
  inputs.topic.setAttribute('aria-label',T.feedback)
  inputs.useCase.placeholder=T.using;inputs.useCase.setAttribute('aria-label',T.using);inputs.message.placeholder=T.what;inputs.message.setAttribute('aria-label',T.what)
+ const draft='feedback.'+area+'.'+id
+ const draftData=FanzoNav.read(draft)
+ if(draftData)for(const k of ['topic','useCase','message'])inputs[k].value=draftData[k]
+ form.oninput=()=>{
+  const value={topic:inputs.topic.value,useCase:inputs.useCase.value,message:inputs.message.value}
+  if(!FanzoNav.save(draft,value))FanzoNav.save(draft,null)
+ }
  const row=form.querySelector('div')
  if(local){let send=btn(T.send);send.type='submit';row.append(send)}
  else{
@@ -93,15 +101,16 @@ function feedback(id=0,vote=''){
    window.open(u.href,'_blank','noopener,noreferrer')
   }))
  }
+ row.append(btn(FanzoNav.labels[2],()=>{form.reset();FanzoNav.save(draft,null)}))
  row.append(btn(T.close,()=>box.close()))
  form.onsubmit=async e=>{
   e.preventDefault();if(!local||!inputs.message.value.trim())return
   const b=row.firstChild;b.disabled=true
   try{if(!await post('feedback',{area,lang,id,vote,topic:+inputs.topic.value,message:[inputs.useCase.value,inputs.message.value.trim()].filter(Boolean).join(' · '),price:''}))throw Error()
-   msg.textContent=T.thanks;inputs.message.value=''
+   FanzoNav.save(draft,null);msg.textContent=T.thanks;inputs.message.value=''
   }catch{msg.textContent=T.offline;b.disabled=false}
  }
- document.body.append(box);box.showModal()
+ document.body.append(box);FanzoNav.open(box,()=>feedback(id,vote))
 }
 window.fanzoVotes=()=>{
  const panel=document.querySelector('.fanzo-votes');if(!panel)return

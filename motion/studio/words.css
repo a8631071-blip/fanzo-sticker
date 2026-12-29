@@ -25,3 +25,10 @@
 #bigboard img{display:block;max-width:none;margin:auto}
 @media(max-width:680px){.boards{grid-template-columns:1fr}.board{max-width:375px;width:100%;margin:auto}#video strong{flex-basis:100%;font-size:14px}#video .row{gap:5px}#video .close{margin-left:auto}#bigboard button{padding:9px 13px}.routes a{text-align:center;flex-grow:1}}
 @media(max-height:520px){#video strong{display:none}#video video{height:calc(100dvh - 86px)}}
+#filmEnd:not([hidden]){position:absolute;z-index:5;inset:0;background:linear-gradient(150deg,#0a1426e8,#11263afc);display:grid;align-content:center;justify-content:center;gap:10px;padding:14px;overflow:auto}
+#filmEnd .btn{width:min(320px,76vw);white-space:normal;padding:12px 8px;border-radius:12px;font-size:15px}
+#filmEnd .btn:first-child{background:#59efd5;color:#081627;font-weight:bold}
+#filmEnd .fanzo-share{background:none;border:none;color:#c6d8ed}
+#video .row{flex-wrap:wrap}
+@media(max-width:650px){#video video{height:calc(100dvh - 178px)}#video .row strong{overflow-wrap:anywhere}#video .btn{padding:6px 9px}}
+@media(max-height:480px){#filmEnd:not([hidden]){gap:4px}#filmEnd .btn{padding:6px}#video video{height:calc(100dvh - 100px)}}

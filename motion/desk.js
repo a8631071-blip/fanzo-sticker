@@ -191,14 +191,15 @@ function openDetail(x, triggerBtn) {
   pauseDetail();
   cleanup?.();
   cleanup = null;
+  FanzoNav.open(modal,()=>openDetail(x,triggerBtn),FanzoNav.route('motion',x.id))
   selected = x;
   selectedIdx = filtered.findIndex(it => it.id === x.id);
   elapsed = x.nativeId ? 0 : 390;
   if (triggerBtn) opener = triggerBtn;
   if (x.nativeId) cleanup = native.mount(x.nativeId, $('interactive-stage'));
   syncModal();
-  if (!modal.open) {
-    modal.showModal();
+  if (!document.body.classList.contains("inspecting")) {
+
     document.body.classList.add('inspecting');
     suspendWall();
   }
@@ -236,7 +237,7 @@ $('modalFav').onclick = () => {
 };
 
 document.addEventListener('keydown', e => {
-  if (!modal.open) return;
+  if (!modal.open || document.querySelector('.fanzo-box[open]')) return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   if (e.key === 'ArrowLeft' && selectedIdx > 0) { e.preventDefault(); openDetail(filtered[selectedIdx - 1]); }
   else if (e.key === 'ArrowRight' && selectedIdx < filtered.length - 1) { e.preventDefault(); openDetail(filtered[selectedIdx + 1]); }
@@ -420,7 +421,7 @@ function renderFavDialog() {
     meta.append(make('strong', '', `${x.id} ${x.n}`), make('small', '', `${x.c} · ${x.src}`));
     const acts = make('div', 'fav-item-acts');
     const bView = make('button', '', '檢視');
-    bView.onclick = () => { favDialog.close(); openDetail(x); };
+    bView.onclick = () => { openDetail(x); };
     const bDel = make('button', '', '移除');
     bDel.onclick = () => { toggleFav(x.id); renderFavDialog(); };
     acts.append(bView, bDel);
@@ -429,7 +430,7 @@ function renderFavDialog() {
   }
 }
 
-$('openFavs').onclick = () => { renderFavDialog(); favDialog.showModal(); };
+$('openFavs').onclick = () => { renderFavDialog(); FanzoNav.open(favDialog,()=>$('openFavs').click()); };
 $('closeFavs').onclick = () => favDialog.close();
 favDialog.addEventListener('click', e => { if (e.target === favDialog) favDialog.close(); });
 $('clearFavs').onclick = () => {
@@ -676,4 +677,8 @@ if (extraTools && toggleMoreBtn) {
 setTheme('dark');
 setMode(state.mode);
 rebuild();
+FanzoNav.share($('modalPos'))
+const id=new URL(location.href).searchParams.get('view')
+const initial=ALL.find(x=>'motion-'+x.id===id)
+if(initial){FanzoNav.replace(FanzoNav.route());openDetail(initial)}
 })();

@@ -127,11 +127,11 @@ function openArt(i){
   all('.more details').forEach(e=>e.open=false)
   d.querySelector('strong').textContent='';$('#save').replaceChildren()
   $('#qualityState').textContent=''
-  d.showModal();mode(0)
+  mode(0)
  }
- loadPair(i)
+ FanzoNav.open(d,()=>openArt(i),FanzoNav.route('art',rows[i].id));loadPair(i)
 }
-function step(k){if(rows.length)loadPair((wanted+k+rows.length)%rows.length)}
+function step(k){if(rows.length)openArt((wanted+k+rows.length)%rows.length)}
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1)
 d.onkeydown=e=>{
  if(e.target.tagName==='INPUT')return

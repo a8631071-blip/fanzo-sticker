@@ -252,7 +252,7 @@ function review(i){
   wrap.append(line)
  }
  if(!wrap.querySelector('.delta'))wrap.append(T.unchanged)
- wrap.append(button(T.apply,()=>{save();ts=clone(after);solo=null;edit='';select(0);emit('recipe_import');$('pad').scrollIntoView({block:'center'})},undefined,'accent'),button(T.cancel,resetDiff))
+ wrap.append(button(T.apply,()=>{save();ts=clone(after);FanzoNav.save(replyKey,null);$('paste').value='';solo=null;edit='';select(0);emit('recipe_import');$('pad').scrollIntoView({block:'center'})},undefined,'accent'),button(T.cancel,resetDiff))
  edit='';solo=null;original=false;dirty=true;render();wrap.scrollIntoView({block:'nearest'})
 }
 function check(){
@@ -336,9 +336,16 @@ function retrieve(){
   im.src=raw==='cat'?window.FanzoCat:raw
  }catch{}
 }
-window.addEventListener('pagehide',persist)
+const replyKey='pendingReply'
+function keepReply(){
+ const s=$('paste').value
+ if(!s.trim()||s.length>65536||!FanzoNav.save(replyKey,s))FanzoNav.save(replyKey,null)
+}
+if(!location.hash.startsWith('#r='))$('paste').value=FanzoNav.read(replyKey)||''
+$('paste').addEventListener('input',keepReply)
+window.addEventListener('pagehide',()=>{persist();keepReply()})
 window.addEventListener('beforeunload',e=>{persist();if(unsaved||encoding){e.preventDefault();e.returnValue=true}})
-$('forget').onclick=()=>{if(confirm(T.confirmReset)){++seq;erase();$('paste').value='';$('brief').value='';$('result').hidden=true;if(location.protocol!=='file:')window.history.replaceState(null,'',location.pathname);load(cat,true)}}
+$('forget').onclick=()=>{if(confirm(T.confirmReset)){++seq;erase();FanzoNav.save(replyKey,null);$('paste').value='';$('brief').value='';$('result').hidden=true;if(location.protocol!=='file:')window.history.replaceState(null,'',location.pathname);load(cat,true)}}
 function layout(){
  const v=document.querySelector('.viewer'),mini=mobile.matches&&!edit&&zoom===1
  const small=mini&&(compact===1||(!compact&&document.querySelector('.worktop').getBoundingClientRect().top< -45))

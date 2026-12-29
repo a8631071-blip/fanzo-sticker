@@ -29,13 +29,14 @@ for(const im of all('main img')){
  const src=im.getAttribute('src')
  if(/^(a\d|m[234]|cat[1-9]|catMix|fx\/)/.test(src))watch(im,src,'posters/'+src.split('/').pop()+'.webp')
 }
+let reopen,viewURL
 function reveal(title,html){
  unload(detail);$('dialog b').textContent=title;detail.innerHTML=html
- if(!dialog.open)dialog.showModal()
+ FanzoNav.open(dialog,reopen,viewURL)
  dialog.scrollTop=0;observe()
 }
 function playStaticPair(btn){
- const i=btn.dataset.num
+ const i=btn.dataset.num;reopen=()=>playStaticPair(btn);viewURL=FanzoNav.route('example',i)
  reveal(btn.innerText.replace('↗',''),'<div class="split">'+btn.dataset.pair.split('|').map((s,k)=>'<figure><img width="512" height="512" style="height:auto;object-fit:contain" src="still'+i+'.png" '+(k?'data-run="a'+i+'.png" data-still="posters/a'+i+'.png.webp"':'')+'><figcaption>'+s+'</figcaption></figure>').join('')+'</div><button data-pause class="tag"></button>')
  const note=document.createElement('p')
  note.textContent=window.fanzoText.loading;detail.prepend(note)
@@ -64,11 +65,10 @@ document.addEventListener('click',e=>{
  if(b.dataset.fx)openFx(+b.dataset.fx)
  if(b.dataset.group){group=+b.dataset.group;page=1;render()}
  if(b.dataset.page){page=+b.dataset.page;render();$('#library').scrollIntoView({behavior:'instant'})}
- if(b.dataset.clear){group=6;page=1;$('#find').value='';render()}
+ if(b.dataset.clear){$('#find').nextElementSibling.textContent='';matchList=null;group=6;page=1;$('#find').value='';render()}
 })
-function setHash(h){history.replaceState(null,'',location.pathname.startsWith('/')&&location.protocol==='file:'?location.href.split('#')[0]+h:location.pathname+h);syncLang()}
-function syncLang(){if(location.hash.startsWith('#r='))return;all('.lang').forEach(a=>a.href=a.href.split('#')[0]+location.hash)}
-dialog.addEventListener('close',()=>{unload(detail);detail.replaceChildren();if(opened>=0){opened=-1;setHash(previous)}refresh()})
+function syncLang(){if(!location.hash.startsWith('#r='))all('.lang').forEach(a=>a.hash=location.hash)}
+dialog?.addEventListener('close',()=>{if(!dialog.open){unload(detail);detail.replaceChildren();opened=-1;syncLang();refresh()}})
 dialog.addEventListener('click',e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}})
 const safeKeys=new Set(['bounce','breath','scale','jelly','swayX','swayY','shake'])
 const normalize=q=>q.normalize('NFKC').toLowerCase().trim()
@@ -88,7 +88,7 @@ function matchFx(i,query){
 }
 function render(){
  const query=normalize($('#find').value)
- const matches=catalog.map((v,i)=>i).filter(i=>(group===6||catalog[i][2]===group)&&matchFx(i,query))
+ const matches=catalog.map((v,i)=>i).filter(i=>(group===6||catalog[i][2]===group)&&(matchList&&query?matchList.includes(i):matchFx(i,query)))
  const count=Math.max(1,Math.ceil(matches.length/50));page=Math.max(1,Math.min(count,page))
  $('.filter').innerHTML=[6,7,8,9,10,11].map(j=>'<button class="tag" data-group="'+j+'" aria-pressed="'+(group===j)+'">'+L[j]+'</button>').join('')
  for(const p of all('.pager'))p.innerHTML='<button data-page="'+(page-1)+'" '+(page===1?'disabled':'')+'>← '+L[12]+'</button><b>'+page+' / '+count+'　·　'+matches.length+'</b><button data-page="'+(page+1)+'" '+(page===count?'disabled':'')+'>'+L[13]+' →</button>'
@@ -103,18 +103,18 @@ function openFx(i,deep=false){
  const scopeLabels=scopes.filter(s=>s!==L[16])
  if(region){if(safe)scopeLabels.push(L[64]);scopeLabels.push(L[65])}
  const note=region?(safe?L[66]:L[67]):L[68]
- opened=i
+ reopen=()=>openFx(i);viewURL='#'+key;opened=i
  window.fanzoEvent?.('view_effect',+code16(i))
  const fn=x=>esc(x.replace('@',name+' ('+key+')'))
  reveal(L[70]+' '+code16(i)+'　'+name,`<div class="fxdetail"><div><div id="stage"><img src="fx/${num(i)}.png"></div><div class="filter">${['night','light','check'].map((bg,n)=>'<button class="tag" data-bg="'+bg+'">'+L[n+22]+'</button>').join('')}</div><div class="pager"><button data-fx="${(i+85)%86}">←</button><b>${esc(name)}</b><button data-fx="${(i+1)%86}">→</button></div></div><article><div class="fanzo-votes" data-id="${code16(i)}"></div><em>${L[category]} / ${key}</em><h3>${L[17]}</h3>${scopeLabels.join(' · ')}<div class="scope">${note}</div><h3>${L[34]}</h3>${fn(L[i>=77?36:35])} ${aux}<h3>${L[18]}</h3>${params.map(([a,b])=>'<div class="param"><b>'+esc(a)+'</b> '+esc(b)+'</div>').join('')||L[39]}<div class="prompt"><small>${L[42]}</small><p>${aux} ${fn(L[21])}</p><button data-copy>${L[19]}</button></div><a href="${document.querySelector('header nav a:nth-child(3)').getAttribute('href')}#quick-start">${L[51]} ↗</a></article></div>`)
- window.fanzoVotes?.();setHash('#'+key)
+ window.fanzoVotes?.();syncLang()
 }
 function jump(){
  if(location.hash.startsWith('#r='))return
  syncLang();const key=location.hash.slice(1)
  if(tiles){
  let i=catalog.findIndex(v=>v[0]===key)
- if(i>=0){page=Math.floor(i/50)+1;render();openFx(i,true);return}
+ if(i>=0){if(dialog.open)return;FanzoNav.replace('#library');if(!prior)page=Math.floor(i/50)+1;render();openFx(i,true);return}
  if(key==='actions'){page=2;render();$('#library').scrollIntoView()}
  }
  const el=document.getElementById(key)
@@ -128,13 +128,31 @@ function jump(){
   document.fonts.ready.then(()=>requestAnimationFrame(locate))
  }
 }
-if(tiles){$('#find').oninput=()=>{page=1;render()};render()}
-window.addEventListener('hashchange',jump);document.addEventListener('visibilitychange',refresh);jump();observe()
-document.addEventListener('keydown',e=>{if(opened>=0&&['ArrowLeft','ArrowRight'].includes(e.key))openFx((opened+(e.key==='ArrowLeft'?85:1))%86)})
+let matchList=null
+const prior=FanzoNav.translate(location.pathname.split('/').pop().split(/[.-]/)[0],()=>tiles?{page,group,stopped,q:$('#find').value,ids:catalog.map((_,i)=>i).filter(i=>matchFx(i,normalize($('#find').value)))}:{})
+if(tiles){
+ const hint=document.createElement('small');$('#find').after(hint)
+ if(prior){
+  page=prior.page;group=prior.group;stopped=prior.stopped;$('#find').value=prior.q
+  if(prior.q&&prior.ids.length&&!catalog.some((_,i)=>(group===6||catalog[i][2]===group)&&matchFx(i,normalize(prior.q)))){
+   matchList=prior.ids;hint.textContent=FanzoNav.labels[3]
+  }
+ }
+ $('#find').oninput=()=>{matchList=null;hint.textContent='';page=1;render()};render()
+}
+if(dialog){FanzoNav.share($('#close').parentNode);$('#close').parentNode.append($('#close'))}
+for(const lesson of all('details[id^="lesson-"]'))lesson.addEventListener('toggle',()=>{
+ if(lesson.open)FanzoNav.replace('#'+lesson.id)
+ else if(location.hash==='#'+lesson.id)FanzoNav.replace(location.pathname+location.search)
+ syncLang()
+})
+window.addEventListener('hashchange',()=>{if(FanzoNav.returning)syncLang();else jump()});document.addEventListener('visibilitychange',refresh);jump();observe()
+document.addEventListener('keydown',e=>{if(opened>=0&&!document.querySelector('.fanzo-box[open]')&&['ArrowLeft','ArrowRight'].includes(e.key))openFx((opened+(e.key==='ArrowLeft'?85:1))%86)})
 
 for(const im of all('.case img[data-run]')){
  im.tabIndex=0;im.role='button';im.setAttribute('aria-label',fanzoText.zoom+' · '+im.alt)
  const zoomCase=()=>{
+  reopen=zoomCase;viewURL=FanzoNav.route('case',all('.case img[data-run]').indexOf(im)+1)
   reveal(fanzoText.zoom,'<div class="fanzo-closeup"><div class="crop"><img alt=""></div><div class="pager"></div><p></p></div>')
   const box=detail.querySelector('.crop'),bar=detail.querySelector('.pager')
   const img=box.querySelector('img')
@@ -148,4 +166,10 @@ for(const im of all('.case img[data-run]')){
   })
  }
  im.onclick=zoomCase;im.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();zoomCase()}}
+}
+
+const incoming=/^(case|example)-(\d+)$/.exec(new URL(location.href).searchParams.get('view'))
+if(incoming){
+ const target=all(incoming[1]==='case'?'.case img[data-run]':'[data-num]')[+incoming[2]-1]
+ if(target){FanzoNav.replace(FanzoNav.route());target.click()}
 }
